@@ -13,7 +13,7 @@ public class ListaEnlazada<T> {
 	}
 	
 	
-	public void agregarElemento(T dato) {
+	public void agregar(T dato) {
 		Nodo<T> nuevo = new Nodo<T>(dato);
 		if(cabeza == null) {
 			cabeza = nuevo;
