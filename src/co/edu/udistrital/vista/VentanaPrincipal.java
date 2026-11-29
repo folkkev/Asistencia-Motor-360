@@ -46,6 +46,8 @@ public class VentanaPrincipal extends JFrame {
     private JTable tablaPendientes;
     private JTable tablaAtendidas;
     private JTable tablaReportes;
+    private JTable tablaAuditoriaMaletines;
+    
 
     private JTextField campoCC;
     private JTextField campoNombreCliente;
@@ -58,7 +60,7 @@ public class VentanaPrincipal extends JFrame {
     private JTextField campoSector;
     private JComboBox<String> comboEspecialidad;
     private JComboBox<String> comboEstadoTecnico;
-
+    private JComboBox<String> comboEstadoAuditoria;
     private JComboBox<String> comboCategoriaUnidad;
     private JComboBox<String> comboEstadoUnidad;
     private JTextField campoZona;
@@ -136,8 +138,12 @@ public class VentanaPrincipal extends JFrame {
         menu.setPreferredSize(new Dimension(230, 0));
         menu.setBackground(colorSecundario);
 
-        tarjetasMenu = new String[]{"inicio", "clientes", "tecnicos", "unidades", "solicitudes", "asignaciones", "reportes" };
-            String[] etiquetasMenu = {"Inicio", "Clientes", "Técnicos", "Unidades móviles", "Solicitudes", "Asignaciones", "Reportes"};
+        tarjetasMenu = new String[]{
+                "inicio", "clientes", "tecnicos", "unidades", "solicitudes", "asignaciones", "auditoria", "reportes"
+            };
+            String[] etiquetasMenu = {
+                "Inicio", "Clientes", "Técnicos", "Unidades móviles", "Solicitudes", "Asignaciones", "Auditoría", "Reportes"
+            };
             botonesMenu = new JButton[tarjetasMenu.length];
 
             JPanel opciones = new JPanel(new GridLayout(tarjetasMenu.length, 1, 0, 10));
@@ -207,6 +213,7 @@ public class VentanaPrincipal extends JFrame {
         panelContenido.add(crearPanelSolicitudes(), "solicitudes");
         panelContenido.add(crearPanelAsignaciones(), "asignaciones");
         panelContenido.add(crearPanelReportes(), "reportes");
+        panelContenido.add(crearPanelAuditoriaMaletines(), "auditoria");
 
         return panelContenido;
     }
@@ -736,10 +743,10 @@ public class VentanaPrincipal extends JFrame {
         siguiente.addActionListener(e -> asignarSiguiente());
         JButton solucionar = crearBotonSecundario("Marcar como solucionada");
         solucionar.addActionListener(e -> solucionarSolicitud());
+        formulario.add(solucionar);
 
         formulario.add(asignar);
         formulario.add(siguiente);
-        formulario.add(solucionar);
 
         tablaPendientes = crearTabla(
         	    new String[]{
@@ -818,28 +825,82 @@ public class VentanaPrincipal extends JFrame {
             actualizarDespuesDeAsignacion();
         }
     }
+    
+    
+    private JPanel crearPanelAuditoriaMaletines() {
+        JPanel panel = crearPanelBase("Auditoría de maletines");
+
+        comboEstadoAuditoria = new JComboBox<>(controladorVista.obtenerEstadosAuditoriaMaletin());
+        JPanel formulario = crearFormulario(
+            new String[]{"Dictamen de auditoría para el tope de la pila"},
+            new java.awt.Component[]{comboEstadoAuditoria}
+        );
+
+        JButton auditarTope = crearBotonPrincipal("Auditar siguiente");
+        auditarTope.addActionListener(e -> auditarSiguienteMaletin());
+        formulario.add(auditarTope);
+
+        tablaAuditoriaMaletines = crearTabla(
+            new String[]{"Código", "ID Solicitud", "Tipo maletín", "Unidad móvil", "Técnico", "Estado"}
+        );
+
+        JPanel centro = new JPanel(new BorderLayout(10, 10));
+        centro.setBackground(colorFondo);
+        centro.add(formulario, BorderLayout.NORTH);
+        centro.add(crearScroll(tablaAuditoriaMaletines), BorderLayout.CENTER);
+
+        panel.add(centro, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private void auditarSiguienteMaletin() {
+        if (comboEstadoAuditoria.getSelectedItem() == null) {
+            return;
+        }
+        String dictamen = comboEstadoAuditoria.getSelectedItem().toString();
+        boolean resultado = controladorVista.auditarSiguienteMaletinDesdeVista(dictamen);
+        mostrarResultado(resultado, "Maletín del tope auditado como " + dictamen + ".");
+        if (resultado) {
+            actualizarAuditoriaMaletines();
+        }
+    }
+
+    private void actualizarAuditoriaMaletines() {
+        if (tablaAuditoriaMaletines != null) {
+            cargarTabla(tablaAuditoriaMaletines, controladorVista.obtenerDatosMaletinesEnAuditoria());
+        }
+    }
 
     private void solucionarSolicitud() {
         int fila = tablaAtendidas.getSelectedRow();
         if (fila == -1) {
-            mostrarMensaje("Selecciona una solicitud atendida de la tabla inferior.");
+            mostrarMensaje("Selecciona una solicitud atendida.");
             return;
         }
 
         fila = tablaAtendidas.convertRowIndexToModel(fila);
-
         String id = tablaAtendidas.getValueAt(fila, 0).toString();
 
-        int confirmacion = JOptionPane.showConfirmDialog(
-            this, "¿Deseas marcar la solicitud " + id + " como solucionada?", "Confirmar solución", JOptionPane.YES_NO_OPTION);
-        if (confirmacion != JOptionPane.YES_OPTION) {
+        String[] tiposMaletin = controladorVista.obtenerTiposMaletin();
+        Object seleccion = JOptionPane.showInputDialog(
+            this,
+            "Selecciona el maletín de repuesto utilizado para enviarlo a auditoría:",
+            "Cerrar atención - Solicitud " + id,
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            tiposMaletin,
+            tiposMaletin[0]
+        );
+
+        if (seleccion == null) {
             return;
         }
 
-        boolean resultado = controladorVista.solucionarSolicitudDesdeVista(id);
-        mostrarResultado(resultado, "Solicitud marcada como solucionada.");
+        boolean resultado = controladorVista.solucionarSolicitudDesdeVista(id, seleccion.toString());
+        mostrarResultado(resultado, "Solicitud solucionada y maletín enviado a auditoría.");
         if (resultado) {
             actualizarDespuesDeAsignacion();
+            actualizarAuditoriaMaletines();
             actualizarReportes();
         }
     }
@@ -1008,6 +1069,7 @@ public class VentanaPrincipal extends JFrame {
         actualizarTecnicos();
         actualizarUnidades();
         actualizarSolicitudes();
+        actualizarAuditoriaMaletines();
         actualizarDatosAsignaciones();
         actualizarReportes();
         actualizarInicio();

@@ -18,6 +18,10 @@ public class ControlladorModelo {
     private Cola<SolicitudAsistencia> ordinaria;
     private Cola<SolicitudAsistencia> prioritaria;
     private Cola<SolicitudAsistencia> critica;
+    
+    private Pila<MaletinRepuesto> pilaAuditoriaMaletines;
+    private int siguienteCodigoMaletin;
+    //private Pila<AccionUndo> pilaUndo;
 
     private int siguienteIdSolicitud;
 
@@ -26,6 +30,9 @@ public class ControlladorModelo {
         tecnicos = new ListaEnlazada<>();
         solicitudes = new ListaEnlazada<>();
         unidades = new ListaEnlazada<>();
+        
+        pilaAuditoriaMaletines = new Pila<>();
+        siguienteCodigoMaletin = 1;
 
         ordinaria = new Cola<>();
         prioritaria = new Cola<>();
@@ -92,7 +99,10 @@ public class ControlladorModelo {
     }
 
     public boolean asignarSolicitud(SolicitudAsistencia solicitud, UnidadMovil unidad, Tecnico tecnico) {
-        if (solicitud == null || unidad == null || tecnico == null || !solicitudes.contiene(solicitud) || !unidades.contiene(unidad) || !tecnicos.contiene(tecnico)) {
+        if (solicitud == null || unidad == null || tecnico == null
+                || !solicitudes.contiene(solicitud)
+                || !unidades.contiene(unidad)
+                || !tecnicos.contiene(tecnico)) {
             return false;
         }
 
@@ -112,35 +122,55 @@ public class ControlladorModelo {
         return true;
     }
 
-    public boolean solucionarSolicitud(SolicitudAsistencia solicitud) {
-        if (solicitud == null || !solicitudes.contiene(solicitud)) {
+    public boolean solucionarSolicitud(SolicitudAsistencia solicitud, MaletinRepuesto.TipoMaletin tipoMaletin) {
+        if (solicitud == null || !solicitudes.contiene(solicitud) || tipoMaletin == null) {
             return false;
         }
+
+        if (solicitud.getEstadoSolicitud() != EstadoSolicitud.ATENDIDA
+                || solicitud.getUnidadAsignada() == null
+                || solicitud.getTecnicoAsignado() == null) {
+            return false;
+        }
+
+        UnidadMovil unidad = solicitud.getUnidadAsignada();
+        Tecnico tecnico = solicitud.getTecnicoAsignado();
 
         if (!solicitud.marcarSolucionada()) {
             return false;
         }
 
+        MaletinRepuesto maletin = new MaletinRepuesto(
+            siguienteCodigoMaletin++,
+            tipoMaletin,
+            unidad,
+            tecnico,
+            MaletinRepuesto.Auditoria.EN_AUDITORIA,
+            solicitud.getIdSolicitud()
+        );
+        pilaAuditoriaMaletines.push(maletin);
+
         retirarDeColas(solicitud);
         return true;
     }
 
-    public boolean actualizarPrioridad( SolicitudAsistencia solicitud,  SolicitudAsistencia.CongestionVial congestion, SolicitudAsistencia.NivelRiesgo riesgo,  SolicitudAsistencia.GravedadAveria gravedad) {
-        if (solicitud == null || !solicitudes.contiene(solicitud) || solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE
-                || congestion == null || riesgo == null || gravedad == null) {
-            return false;
+    public MaletinRepuesto auditarSiguienteMaletin(MaletinRepuesto.Auditoria estadoFinal) {
+        if (pilaAuditoriaMaletines.estaVacia() || estadoFinal == null
+                || estadoFinal == MaletinRepuesto.Auditoria.EN_AUDITORIA) {
+            return null;
         }
 
-        retirarDeColas(solicitud);
+        MaletinRepuesto tope = pilaAuditoriaMaletines.pop();
+        tope.setAuditoria(estadoFinal);
+        return tope;
+    }
 
-        solicitud.setCongestionVial(congestion);
-        solicitud.setNivelRiesgo(riesgo);
-        solicitud.setGravedadAveria(gravedad);
-        solicitud.recalcularTriage();
+    public MaletinRepuesto verSiguienteMaletinAuditoria() {
+        return pilaAuditoriaMaletines.peek();
+    }
 
-        encolarPorPrioridad(solicitud);
-
-        return true;
+    public Pila<MaletinRepuesto> getPilaAuditoriaMaletines() {
+        return pilaAuditoriaMaletines;
     }
 
     private void encolarPorPrioridad(SolicitudAsistencia solicitud) {
@@ -434,6 +464,32 @@ public class ControlladorModelo {
 	
 	    return solicitudes.eliminarElemento(solicitud);
 	}
+    public boolean actualizarPrioridad(SolicitudAsistencia solicitud, CongestionVial congestion,
+            NivelRiesgo riesgo, GravedadAveria gravedad) {
+        if (solicitud == null || congestion == null || riesgo == null || gravedad == null
+                || !solicitudes.contiene(solicitud)
+                || solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
+            return false;
+        }
+        solicitud.setCongestionVial(congestion);
+        solicitud.setNivelRiesgo(riesgo);
+        solicitud.setGravedadAveria(gravedad);
+        reconstruirColas();
+        return true;
+    }
+
+    private void reconstruirColas() {
+        ordinaria = new Cola<>();
+        prioritaria = new Cola<>();
+        critica = new Cola<>();
+
+        Nodo<SolicitudAsistencia> actual = solicitudes.getCabeza();
+        while (actual != null) {
+            encolarPorPrioridad(actual.getDato());
+            actual = actual.getSiguiente();
+        }
+    }
+    
 
 
     public ListaEnlazada<Cliente> getClientes() {

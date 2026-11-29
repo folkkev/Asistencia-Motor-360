@@ -147,8 +147,6 @@ public class SolicitudAsistencia {
         unidadAsignada.liberar();
         tecnicoAsignado.liberar();
 
-        unidadAsignada = null;
-        tecnicoAsignado = null;
         fechaSolucion = LocalDateTime.now();
         estadoSolicitud = EstadoSolicitud.SOLUCIONADA;
 

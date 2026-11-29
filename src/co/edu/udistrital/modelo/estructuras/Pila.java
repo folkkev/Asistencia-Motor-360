@@ -2,6 +2,7 @@ package co.edu.udistrital.modelo.estructuras;
 
 public class Pila<T> {
     private Nodo<T> tope;
+    private int tamanio;
 
     public Pila() {
         this.tope = null;
@@ -11,6 +12,7 @@ public class Pila<T> {
         Nodo<T> nuevoNodo = new Nodo<>(dato);
         nuevoNodo.setSiguiente(this.tope);
         this.tope = nuevoNodo;
+        tamanio++;
     }
 
     public T pop() {
@@ -19,6 +21,7 @@ public class Pila<T> {
         }
         T dato = this.tope.getDato();
         this.tope = this.tope.getSiguiente();
+        tamanio--;
         return dato;
     }
 
@@ -31,5 +34,8 @@ public class Pila<T> {
 
     public boolean estaVacia() {
         return this.tope == null;
+    }
+    public int getTamanio() {
+        return tamanio;
     }
 }

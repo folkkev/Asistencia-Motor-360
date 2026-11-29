@@ -16,6 +16,10 @@ import co.edu.udistrital.modelo.SolicitudAsistencia.NivelRiesgo;
 import co.edu.udistrital.modelo.SolicitudAsistencia.GravedadAveria;
 import co.edu.udistrital.modelo.estructuras.ListaEnlazada;
 import co.edu.udistrital.modelo.estructuras.Nodo;
+import co.edu.udistrital.modelo.estructuras.*;
+import co.edu.udistrital.modelo.*;
+import co.edu.udistrital.modelo.MaletinRepuesto.Auditoria;
+import co.edu.udistrital.modelo.MaletinRepuesto.TipoMaletin;;
 
 public class ControladorVista {
 
@@ -379,21 +383,7 @@ public class ControladorVista {
             return false;
         }
     }
-
-    public boolean solucionarSolicitudDesdeVista(String idSolicitud) {
-        try {
-            SolicitudAsistencia solicitud = controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
-            if (solicitud == null) {
-                return false;
-            }
-
-            controladorModelo.solucionarSolicitud(solicitud);
-            return true;
-
-        } catch (Exception e) {
-            return false;
-        }
-    }
+    
 
     public boolean actualizarPrioridadDesdeVista( String idSolicitud, String congestion, String riesgo, String gravedad) {
         try {
@@ -497,5 +487,75 @@ public class ControladorVista {
 	        return false;
 	    }
 	}
+	
+	public String[] obtenerTiposMaletin() {
+        MaletinRepuesto.TipoMaletin[] valores = MaletinRepuesto.TipoMaletin.values();
+        String[] resultado = new String[valores.length];
+        for (int i = 0; i < valores.length; i++) {
+            resultado[i] = valores[i].name();
+        }
+        return resultado;
+    }
+
+    public String[] obtenerEstadosAuditoriaMaletin() {
+        return new String[]{
+            MaletinRepuesto.Auditoria.REVISADO.name(),
+            MaletinRepuesto.Auditoria.DESCARTADO.name()
+        };
+    }
+
+    public boolean solucionarSolicitudDesdeVista(String idSolicitud, String tipoMaletin) {
+        try {
+            SolicitudAsistencia solicitud = controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
+            if (solicitud == null || tipoMaletin == null) {
+                return false;
+            }
+            return controladorModelo.solucionarSolicitud(
+                solicitud,
+                MaletinRepuesto.TipoMaletin.valueOf(tipoMaletin)
+            );
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean auditarSiguienteMaletinDesdeVista(String estadoAuditoria) {
+        try {
+            if (estadoAuditoria == null) {
+                return false;
+            }
+            MaletinRepuesto auditado = controladorModelo.auditarSiguienteMaletin(
+                MaletinRepuesto.Auditoria.valueOf(estadoAuditoria)
+            );
+            return auditado != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public String[][] obtenerDatosMaletinesEnAuditoria() {
+        Pila<MaletinRepuesto> original = controladorModelo.getPilaAuditoriaMaletines();
+        Pila<MaletinRepuesto> auxiliar = new Pila<>();
+        String[][] datos = new String[original.getTamanio()][6];
+
+        int i = 0;
+        while (!original.estaVacia()) {
+            MaletinRepuesto maletin = original.pop();
+            datos[i][0] = String.valueOf(maletin.getCodigoMaletin());
+            datos[i][1] = String.valueOf(maletin.getIdSolicitud());
+            datos[i][2] = maletin.getTipoMaletin().name();
+            datos[i][3] = maletin.getUnidad().getCategoria().name();
+            datos[i][4] = maletin.getTecnico().getNombre();
+            datos[i][5] = maletin.getAuditoria().name();
+            i++;
+            auxiliar.push(maletin);
+        }
+
+        while (!auxiliar.estaVacia()) {
+            original.push(auxiliar.pop());
+        }
+
+        return datos;
+    }
 
 }
