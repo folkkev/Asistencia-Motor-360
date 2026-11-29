@@ -21,9 +21,12 @@ public class ControlladorModelo {
     
     private Pila<MaletinRepuesto> pilaAuditoriaMaletines;
     private int siguienteCodigoMaletin;
-    //private Pila<AccionUndo> pilaUndo;
-
+    private final Pila<Repuesto> pilaRepuestos = new Pila<>();
+    private int siguienteCodigoRepuesto = 1;
+    private final Pila<Deshacer> pilaUndo = new Pila<>();
     private int siguienteIdSolicitud;
+    
+    private final ListaEnlazada<MaletinRepuesto> maletinesAuditados = new ListaEnlazada<>();
 
     public ControlladorModelo() {
         clientes = new ListaEnlazada<>();
@@ -97,6 +100,21 @@ public class ControlladorModelo {
             return null;
         }
     }
+    
+    private void encolarPorPrioridad(SolicitudAsistencia solicitud) {
+        if (solicitud == null || solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
+            return;
+        }
+
+        NivelPrioridad prioridad = solicitud.getNivelPrioridad();
+        if (prioridad == NivelPrioridad.CRITICA) {
+            critica.encolar(solicitud);
+        } else if (prioridad == NivelPrioridad.PRIORITARIA) {
+            prioritaria.encolar(solicitud);
+        } else {
+            ordinaria.encolar(solicitud);
+        }
+    }
 
     public boolean asignarSolicitud(SolicitudAsistencia solicitud, UnidadMovil unidad, Tecnico tecnico) {
         if (solicitud == null || unidad == null || tecnico == null
@@ -161,30 +179,21 @@ public class ControlladorModelo {
 
         MaletinRepuesto tope = pilaAuditoriaMaletines.pop();
         tope.setAuditoria(estadoFinal);
+        maletinesAuditados.agregar(tope);
+
+        registrarAccion("Auditar maletín " + tope.getCodigoMaletin(), () -> {
+            if (!maletinesAuditados.eliminarElemento(tope)) {
+                return false;
+            }
+            tope.setAuditoria(MaletinRepuesto.Auditoria.EN_AUDITORIA);
+            pilaAuditoriaMaletines.push(tope);
+            return true;
+        });
         return tope;
     }
 
-    public MaletinRepuesto verSiguienteMaletinAuditoria() {
-        return pilaAuditoriaMaletines.peek();
-    }
-
-    public Pila<MaletinRepuesto> getPilaAuditoriaMaletines() {
-        return pilaAuditoriaMaletines;
-    }
-
-    private void encolarPorPrioridad(SolicitudAsistencia solicitud) {
-        if (solicitud == null || solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
-            return;
-        }
-
-        NivelPrioridad prioridad = solicitud.getNivelPrioridad();
-        if (prioridad == NivelPrioridad.CRITICA) {
-            critica.encolar(solicitud);
-        } else if (prioridad == NivelPrioridad.PRIORITARIA) {
-            prioritaria.encolar(solicitud);
-        } else {
-            ordinaria.encolar(solicitud);
-        }
+    public ListaEnlazada<MaletinRepuesto> getMaletinesAuditados() {
+        return maletinesAuditados;
     }
     
     public SolicitudAsistencia obtenerSiguienteSolicitud() {
@@ -489,6 +498,44 @@ public class ControlladorModelo {
         }
     }
     
+    public boolean prepararRepuesto(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return false;
+        }
+        Repuesto nuevo = new Repuesto(siguienteCodigoRepuesto++, nombre);
+        pilaRepuestos.push(nuevo);
+
+        registrarAccion("Preparar repuesto " + nombre, () -> {
+            if (pilaRepuestos.peek() != nuevo) {
+                return false;
+            }
+            pilaRepuestos.pop();
+            return true;
+        });
+        return true;
+    }
+
+    public boolean despacharRepuesto() {
+        if (pilaRepuestos.estaVacia()) {
+            return false;
+        }
+        Repuesto despachado = pilaRepuestos.pop();
+
+        registrarAccion("Despachar repuesto " + despachado.getNombre(), () -> {
+            pilaRepuestos.push(despachado);
+            return true;
+        });
+        return true;
+    }
+
+    public Pila<Repuesto> getPilaRepuestos() {
+        return pilaRepuestos;
+    }
+    
+    private void registrarAccion(String descripcion, Deshacer.Reversion reversion) {
+        pilaUndo.push(new Deshacer(descripcion, reversion));
+    }
+    
 
 
     public ListaEnlazada<Cliente> getClientes() {
@@ -519,5 +566,8 @@ public class ControlladorModelo {
         return critica;
     }
     
+    public Pila<MaletinRepuesto> getPilaAuditoriaMaletines() {
+        return pilaAuditoriaMaletines;
+    }
     
 }

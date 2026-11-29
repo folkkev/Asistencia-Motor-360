@@ -42,15 +42,6 @@ public class MaletinRepuesto {
         }
     }
 
-    public TipoMaletin getTipoMaletin() {
-        return tipoMaletin;
-    }
-
-    public void setTipoMaletin(TipoMaletin tipoMaletin) {
-        if (tipoMaletin != null) {
-            this.tipoMaletin = tipoMaletin;
-        }
-    }
 
     public UnidadMovil getUnidad() {
         return unidad;

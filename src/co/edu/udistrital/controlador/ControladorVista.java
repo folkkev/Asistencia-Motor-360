@@ -540,5 +540,55 @@ public class ControladorVista {
 
         return datos;
     }
+    
+    public String[][] obtenerDatosMaletinesAuditados() {
+        ListaEnlazada<MaletinRepuesto> lista = controladorModelo.getMaletinesAuditados();
+        String[][] datos = new String[lista.getTamanio()][5];
+
+        Nodo<MaletinRepuesto> actual = lista.getCabeza();
+        int i = 0;
+
+        while (actual != null) {
+            MaletinRepuesto maletin = actual.getDato();
+
+            datos[i][0] = String.valueOf(maletin.getCodigoMaletin());
+            datos[i][1] = String.valueOf(maletin.getIdSolicitud());
+            datos[i][2] = maletin.getUnidad().getCategoria().name();
+            datos[i][3] = maletin.getTecnico().getNombre();
+            datos[i][4] = maletin.getAuditoria().name();
+
+            i++;
+            actual = actual.getSiguiente();
+        }
+
+        return datos;
+    }
+    
+    public boolean prepararRepuestoDesdeVista(String nombre) {
+        return controladorModelo.prepararRepuesto(nombre);
+    }
+
+    public boolean despacharRepuestoDesdeVista() {
+        return controladorModelo.despacharRepuesto();
+    }
+
+    public String[][] obtenerDatosRepuestos() {
+        Pila<Repuesto> original = controladorModelo.getPilaRepuestos();
+        Pila<Repuesto> auxiliar = new Pila<>();
+        String[][] datos = new String[original.getTamanio()][2];
+
+        int i = 0;
+        while (!original.estaVacia()) {
+            Repuesto repuesto = original.pop();
+            datos[i][0] = String.valueOf(repuesto.getCodigo());
+            datos[i][1] = repuesto.getNombre();
+            i++;
+            auxiliar.push(repuesto);
+        }
+        while (!auxiliar.estaVacia()) {
+            original.push(auxiliar.pop());
+        }
+        return datos;
+    }
 
 }

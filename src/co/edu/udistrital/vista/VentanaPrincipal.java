@@ -74,6 +74,11 @@ public class VentanaPrincipal extends JFrame {
     private JComboBox<String> comboSolicitud;
     private JComboBox<String> comboUnidad;
     private JComboBox<String> comboTecnico;
+    
+    private JTable tablaRepuestos;
+    private JTextField campoRepuesto;
+    
+    private JTable tablaMaletinesAuditados;
 
     public VentanaPrincipal(ControladorVista controladorVista) {
     	this.controladorVista = controladorVista;
@@ -139,11 +144,13 @@ public class VentanaPrincipal extends JFrame {
         menu.setBackground(colorSecundario);
 
         tarjetasMenu = new String[]{
-                "inicio", "clientes", "tecnicos", "unidades", "solicitudes", "asignaciones", "auditoria", "reportes"
-            };
-            String[] etiquetasMenu = {
-                "Inicio", "Clientes", "Técnicos", "Unidades móviles", "Solicitudes", "Asignaciones", "Auditoría", "Reportes"
-            };
+        	    "inicio", "clientes", "tecnicos", "unidades", "solicitudes",
+        	    "asignaciones", "auditoria", "repuestos", "reportes"
+        	};
+        	String[] etiquetasMenu = {
+        	    "Inicio", "Clientes", "Técnicos", "Unidades móviles", "Solicitudes",
+        	    "Asignaciones", "Auditoría", "Repuestos", "Reportes"
+        	};
             botonesMenu = new JButton[tarjetasMenu.length];
 
             JPanel opciones = new JPanel(new GridLayout(tarjetasMenu.length, 1, 0, 10));
@@ -214,6 +221,7 @@ public class VentanaPrincipal extends JFrame {
         panelContenido.add(crearPanelAsignaciones(), "asignaciones");
         panelContenido.add(crearPanelReportes(), "reportes");
         panelContenido.add(crearPanelAuditoriaMaletines(), "auditoria");
+        panelContenido.add(crearPanelRepuestos(), "repuestos");
 
         return panelContenido;
     }
@@ -844,26 +852,57 @@ public class VentanaPrincipal extends JFrame {
         auditarTope.addActionListener(e -> auditarSiguienteMaletin());
         formulario.add(auditarTope);
 
-        tablaAuditoriaMaletines = crearTabla(
-            new String[]{"Código", "ID Solicitud", "Unidad móvil", "Técnico", "Estado"}
-        );
+        tablaMaletinesAuditados = crearTabla(
+                new String[]{"Código", "ID Solicitud", "Unidad móvil", "Técnico", "Estado"});
+        tablaMaletinesAuditados.getColumnModel().getColumn(4)
+                .setCellRenderer(crearRenderizadorEtiqueta());
+
+        JPanel tablas = new JPanel(new GridLayout(2, 1, 0, 10));
+        tablas.setBackground(colorFondo);
+        tablas.add(crearSeccionTabla("Maletines por auditar", tablaAuditoriaMaletines));
+        tablas.add(crearSeccionTabla("Maletines auditados", tablaMaletinesAuditados));
 
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
         centro.add(formulario, BorderLayout.NORTH);
-        JLabel tituloTabla = new JLabel("Maletines por auditar");
-        tituloTabla.setFont(bodyFont(Font.BOLD, 14f));
-        tituloTabla.setForeground(colorAcento);
-
-        JPanel panelTabla = new JPanel(new BorderLayout(5, 5));
-        panelTabla.setBackground(colorFondo);
-        panelTabla.add(tituloTabla, BorderLayout.NORTH);
-        panelTabla.add(crearScroll(tablaAuditoriaMaletines), BorderLayout.CENTER);
-
-        centro.add(panelTabla, BorderLayout.CENTER);
+        centro.add(tablas, BorderLayout.CENTER);
 
         panel.add(centro, BorderLayout.CENTER);
         return panel;
+    }
+    
+    private JPanel crearSeccionTabla(String titulo, JTable tabla) {
+        JLabel etiqueta = new JLabel(titulo);
+        etiqueta.setFont(bodyFont(Font.BOLD, 14f));
+        etiqueta.setForeground(colorAcento);
+
+        JPanel seccion = new JPanel(new BorderLayout(5, 5));
+        seccion.setBackground(colorFondo);
+        seccion.add(etiqueta, BorderLayout.NORTH);
+        seccion.add(crearScroll(tabla), BorderLayout.CENTER);
+        return seccion;
+    }
+
+    private javax.swing.table.DefaultTableCellRenderer crearRenderizadorEtiqueta() {
+        return new javax.swing.table.DefaultTableCellRenderer() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public java.awt.Component getTableCellRendererComponent(JTable tabla, Object valor,
+                    boolean seleccionado, boolean tieneFoco, int fila, int columna) {
+                super.getTableCellRendererComponent(
+                        tabla, valor, seleccionado, tieneFoco, fila, columna);
+
+                boolean descartado = "DESCARTADO".equals(valor);
+                setBackground(descartado ? colorSecundario : colorAcento);
+                setForeground(colorFondo);
+                setFont(bodyFont(Font.BOLD, 12f));
+                setHorizontalAlignment(SwingConstants.CENTER);
+
+                setBorder(BorderFactory.createMatteBorder(3, 20, 3, 20, colorFondo));
+                return this;
+            }
+        };
     }
 
     private void auditarSiguienteMaletin() {
@@ -880,7 +919,12 @@ public class VentanaPrincipal extends JFrame {
 
     private void actualizarAuditoriaMaletines() {
         if (tablaAuditoriaMaletines != null) {
-            cargarTabla(tablaAuditoriaMaletines, controladorVista.obtenerDatosMaletinesEnAuditoria());
+            cargarTabla(tablaAuditoriaMaletines,
+                    controladorVista.obtenerDatosMaletinesEnAuditoria());
+        }
+        if (tablaMaletinesAuditados != null) {
+            cargarTabla(tablaMaletinesAuditados,
+                    controladorVista.obtenerDatosMaletinesAuditados());
         }
     }
 
@@ -1080,6 +1124,7 @@ public class VentanaPrincipal extends JFrame {
         actualizarDatosAsignaciones();
         actualizarReportes();
         actualizarInicio();
+        actualizarRepuestos();
     }
 
     private void actualizarClientes() {
@@ -1201,6 +1246,56 @@ public class VentanaPrincipal extends JFrame {
 
         for (int i = 0; i < datos.length; i++) {
             modelo.addRow(datos[i]);
+        }
+    }
+    
+    private JPanel crearPanelRepuestos() {
+        JPanel panel = crearPanelBase("Repuestos de alta rotación");
+
+        campoRepuesto = crearCampo();
+        JPanel formulario = crearFormulario(
+                new String[]{"Nombre del repuesto"},
+                new java.awt.Component[]{campoRepuesto});
+
+        JButton preparar = crearBotonPrincipal("Preparar repuesto");
+        preparar.addActionListener(e -> prepararRepuesto());
+        JButton despachar = crearBotonSecundario("Despachar siguiente");
+        despachar.addActionListener(e -> despacharRepuesto());
+        formulario.add(preparar);
+        formulario.add(despachar);
+
+        tablaRepuestos = crearTabla(new String[]{"Código", "Repuesto"});
+
+        JPanel centro = new JPanel(new BorderLayout(10, 10));
+        centro.setBackground(colorFondo);
+        centro.add(formulario, BorderLayout.NORTH);
+        centro.add(crearScroll(tablaRepuestos), BorderLayout.CENTER);
+
+        panel.add(centro, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private void prepararRepuesto() {
+        boolean resultado = controladorVista.prepararRepuestoDesdeVista(
+                campoRepuesto.getText().trim());
+        mostrarResultado(resultado, "Repuesto preparado.");
+        if (resultado) {
+            limpiarCampos(campoRepuesto);
+            actualizarRepuestos();
+        }
+    }
+
+    private void despacharRepuesto() {
+        boolean resultado = controladorVista.despacharRepuestoDesdeVista();
+        mostrarResultado(resultado, "Se despachó el último repuesto preparado.");
+        if (resultado) {
+            actualizarRepuestos();
+        }
+    }
+
+    private void actualizarRepuestos() {
+        if (tablaRepuestos != null) {
+            cargarTabla(tablaRepuestos, controladorVista.obtenerDatosRepuestos());
         }
     }
     
