@@ -30,11 +30,14 @@ public class VentanaPrincipal extends JFrame {
     private JPanel panelContenido;
     private CardLayout cardLayout;
 
-    private final Color colorFondo = new Color(242, 245, 249);
-    private final Color colorLateral = new Color(30, 41, 59);
-    private final Color colorBoton = new Color(51, 65, 85);
-    private final Color colorTexto = Color.WHITE;
-    private final Color colorPrincipal = new Color(37, 99, 145);
+    private final Color colorFondo = new Color(255, 253, 248);      // 60%(232, 84, 30)
+    private final Color colorSecundario = new Color(70, 26, 25);  // 30%new Color(247, 199, 82)
+    private final Color colorAcento = new Color(27, 42, 74);
+    
+    private JButton[] botonesMenu;
+    private String[] tarjetasMenu;
+    private Font fuenteHeader;
+    private Font fuenteBody;
 
     private JTable tablaClientes;
     private JTable tablaTecnicos;
@@ -71,9 +74,42 @@ public class VentanaPrincipal extends JFrame {
 
     public VentanaPrincipal(ControladorVista controladorVista) {
         this.controladorVista = controladorVista;
+        cargarFuentes();
         configurarVentana();
         inicializarComponentes();
         actualizarTodo();
+    }
+    
+    private void cargarFuentes() {
+        fuenteHeader = cargarFuentePersonalizada("/fuentes/Poppins-Bold.ttf",
+                Font.BOLD, 24f, "Poppins", Font.BOLD);
+        fuenteBody = cargarFuentePersonalizada("/fuentes/NunitoSans-Regular.ttf",
+                Font.PLAIN, 14f, "Nunito Sans", Font.PLAIN);
+    }
+
+    private Font cargarFuentePersonalizada(String rutaRecurso, int estiloCarga, float tamano,
+                                           String nombreSistema, int estiloFallback) {
+        try (java.io.InputStream is = getClass().getResourceAsStream(rutaRecurso)) {
+            if (is != null) {
+                Font base = Font.createFont(Font.TRUETYPE_FONT, is);
+                java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(base);
+                return base.deriveFont(estiloCarga, tamano);
+            }
+        } catch (Exception ignored) {
+        }
+        Font sistema = new Font(nombreSistema, estiloFallback, (int) tamano);
+        if (!sistema.getFamily().equalsIgnoreCase("Dialog")) {
+            return sistema;
+        }
+        return new Font(Font.SANS_SERIF, estiloFallback, (int) tamano);
+    }
+
+    private Font headerFont(int estilo, float tamano) {
+        return fuenteHeader.deriveFont(estilo, tamano);
+    }
+
+    private Font bodyFont(int estilo, float tamano) {
+        return fuenteBody.deriveFont(estilo, tamano);
     }
 
     private void configurarVentana() {
@@ -97,48 +133,85 @@ public class VentanaPrincipal extends JFrame {
 
     private JPanel crearMenuLateral() {
         JPanel menu = new JPanel(new BorderLayout());
-        menu.setPreferredSize(new Dimension(230, 0));
-        menu.setBackground(colorLateral);
+        menu.setPreferredSize(new Dimension(235, 0));
+        menu.setBackground(colorSecundario);
 
-        JLabel titulo = new JLabel( "<html><center>ASISTENCIA<br>MOTOR 360</center></html>", SwingConstants.CENTER);
 
-        titulo.setForeground(colorTexto);
-        titulo.setFont(new Font("Arial", Font.BOLD, 22));
-        titulo.setBorder(BorderFactory.createEmptyBorder(30, 10, 30, 10));
+        tarjetasMenu = new String[]{
+            "inicio", "clientes", "tecnicos", "unidades", "solicitudes", "asignaciones", "reportes"
+        };
+        String[] etiquetasMenu = {
+            "Inicio", "Clientes", "Técnicos", "Unidades móviles", "Solicitudes", "Asignaciones", "Reportes"
+        };
+        botonesMenu = new JButton[tarjetasMenu.length];
 
-        JPanel opciones = new JPanel(new GridLayout(7, 1, 0, 10));
-        opciones.setBackground(colorLateral);
-        opciones.setBorder(BorderFactory.createEmptyBorder(15, 12, 15, 12));
+        JPanel opciones = new JPanel(new GridLayout(tarjetasMenu.length, 1, 0, 10));
+        opciones.setBackground(colorSecundario);
+        opciones.setBorder(BorderFactory.createEmptyBorder(15, 0, 15, 0));
 
-        agregarBoton(opciones, "Inicio", "inicio");
-        agregarBoton(opciones, "Clientes", "clientes");
-        agregarBoton(opciones, "Técnicos", "tecnicos");
-        agregarBoton(opciones, "Unidades móviles", "unidades");
-        agregarBoton(opciones, "Solicitudes", "solicitudes");
-        agregarBoton(opciones, "Asignaciones", "asignaciones");
-        agregarBoton(opciones, "Reportes", "reportes");
+        for (int i = 0; i < tarjetasMenu.length; i++) {
+            botonesMenu[i] = crearBotonMenu(etiquetasMenu[i], tarjetasMenu[i]);
+            opciones.add(botonesMenu[i]);
+        }
 
-        menu.add(titulo, BorderLayout.NORTH);
+        marcarBotonActivo("inicio");
+
         menu.add(opciones, BorderLayout.CENTER);
 
         return menu;
     }
 
+    private JButton crearBotonMenu(String texto, String tarjeta) {
+        JButton boton = new JButton(texto);
+               
+        boton.setFont(bodyFont(Font.BOLD, 15f));
+        boton.setFocusPainted(false);
+        boton.setBorderPainted(false);
+        boton.setContentAreaFilled(false);
+        boton.setOpaque(true);
+        boton.setPreferredSize(new Dimension(200, 45));
+
+        boton.addActionListener(e -> navegarA(tarjeta));
+        return boton;
+    }
+
+    private void navegarA(String tarjeta) {
+        cardLayout.show(panelContenido, tarjeta);
+        marcarBotonActivo(tarjeta);
+
+        if (tarjeta.equals("asignaciones")) {
+            actualizarDatosAsignaciones();
+        }
+        if (tarjeta.equals("reportes")) {
+            actualizarReportes();
+        }
+    }
+
+    private void marcarBotonActivo(String tarjetaActiva) {
+        if (botonesMenu == null || tarjetasMenu == null) {
+            return;
+        }
+        for (int i = 0; i < botonesMenu.length; i++) {
+            boolean esActiva = tarjetasMenu[i].equals(tarjetaActiva);
+            botonesMenu[i].setBackground(esActiva ? colorFondo : colorSecundario);
+            botonesMenu[i].setForeground(esActiva ? colorAcento : colorFondo);
+        }
+    }
+
     private void agregarBoton(JPanel panel, String texto, String tarjeta) {
         JButton boton = new JButton(texto);
-
-        boton.setFont(new Font("Arial", Font.PLAIN, 15));
-        boton.setForeground(colorTexto);
-        boton.setBackground(colorBoton);
+        boton.setFont(bodyFont(Font.BOLD, 15f));
+        boton.setForeground(colorAcento);
+        boton.setBackground(colorFondo);
         boton.setFocusPainted(false);
         boton.setBorderPainted(false);
         boton.setPreferredSize(new Dimension(200, 45));
 
-        boton.addActionListener(e -> {cardLayout.show(panelContenido, tarjeta);
+        boton.addActionListener(e -> {
+            cardLayout.show(panelContenido, tarjeta);
             if (tarjeta.equals("asignaciones")) {
                 actualizarDatosAsignaciones();
             }
-
             if (tarjeta.equals("reportes")) {
                 actualizarReportes();
             }
@@ -146,7 +219,7 @@ public class VentanaPrincipal extends JFrame {
 
         panel.add(boton);
     }
-
+    
     private JPanel crearPanelContenido() {
         cardLayout = new CardLayout();
         panelContenido = new JPanel(cardLayout);
@@ -168,19 +241,25 @@ public class VentanaPrincipal extends JFrame {
         JPanel panel = new JPanel(new BorderLayout(15, 15));
         panel.setBackground(colorFondo);
 
-        JLabel etiqueta = new JLabel(titulo);
-        etiqueta.setFont(new Font("Arial", Font.BOLD, 28));
-        etiqueta.setForeground(colorLateral);
+        JLabel etiqueta = new JLabel(titulo, SwingConstants.CENTER);
+        etiqueta.setFont(headerFont(Font.BOLD, 28f));
+        etiqueta.setForeground(colorSecundario);
 
         panel.add(etiqueta, BorderLayout.NORTH);
-
         return panel;
     }
 
     private JPanel crearInicio() {
-        JPanel panel = crearPanelBase("Bienvenido a Asistencia Motor 360");
+        JPanel panel = new JPanel(new BorderLayout(15, 15));
+        panel.setBackground(colorFondo);
 
-        JPanel contenido = new JPanel(new GridLayout(2, 2, 15, 15));
+        JLabel etiqueta = new JLabel("Bienvenido a Asistencia Motor 360", SwingConstants.CENTER);
+        etiqueta.setFont(headerFont(Font.BOLD, 28f));
+        etiqueta.setForeground(colorAcento);
+
+        panel.add(etiqueta, BorderLayout.NORTH);
+
+        JPanel contenido = new JPanel(new GridLayout(4, 1, 0, 10));
         contenido.setBackground(colorFondo);
 
         contenido.add(crearTarjeta("Clientes registrados", "clientes"));
@@ -189,27 +268,30 @@ public class VentanaPrincipal extends JFrame {
         contenido.add(crearTarjeta("Solicitudes registradas", "solicitudes"));
 
         panel.add(contenido, BorderLayout.CENTER);
-
         return panel;
     }
 
     private JPanel crearTarjeta(String titulo, String destino) {
         JPanel tarjeta = new JPanel(new BorderLayout());
-        tarjeta.setBackground(Color.WHITE);
+        tarjeta.setBackground(colorFondo);
         tarjeta.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(220, 226, 235)),
-            BorderFactory.createEmptyBorder(20, 20, 20, 20)
+            BorderFactory.createLineBorder(colorFondo, 2),
+            BorderFactory.createEmptyBorder(8, 20, 8, 20)
         ));
 
         JLabel etiqueta = new JLabel(titulo, SwingConstants.CENTER);
-        etiqueta.setFont(new Font("Arial", Font.BOLD, 18));
-        etiqueta.setForeground(colorLateral);
+        etiqueta.setFont(headerFont(Font.BOLD, 18f));
+        etiqueta.setForeground(colorAcento);
 
         JButton boton = new JButton("Ver módulo");
-        boton.setBackground(colorPrincipal);
-        boton.setForeground(Color.WHITE);
+        boton.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        boton.setFont(bodyFont(Font.BOLD, 14f));
+        boton.setBackground(colorAcento);
+        boton.setForeground(colorFondo);
+        boton.setOpaque(true);
         boton.setFocusPainted(false);
-        boton.addActionListener(e -> cardLayout.show(panelContenido, destino));
+        boton.setBorder(BorderFactory.createEmptyBorder(7, 15, 7, 15));
+        boton.addActionListener(e -> navegarA(destino));
 
         tarjeta.add(etiqueta, BorderLayout.CENTER);
         tarjeta.add(boton, BorderLayout.SOUTH);
@@ -244,7 +326,7 @@ public class VentanaPrincipal extends JFrame {
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
         centro.add(formulario, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tablaClientes), BorderLayout.CENTER);
+        centro.add(crearScroll(tablaClientes), BorderLayout.CENTER);
 
         panel.add(centro, BorderLayout.CENTER);
 
@@ -308,7 +390,7 @@ public class VentanaPrincipal extends JFrame {
         formulario.add(registrar);
 
         tablaTecnicos = crearTabla(
-            new String[]{
+            new String[]{  
                 "Identificación",
                 "Nombre",
                 "Especialidad",
@@ -321,7 +403,7 @@ public class VentanaPrincipal extends JFrame {
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
         centro.add(formulario, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tablaTecnicos), BorderLayout.CENTER);
+        centro.add(crearScroll(tablaTecnicos), BorderLayout.CENTER);
 
         panel.add(centro, BorderLayout.CENTER);
 
@@ -373,7 +455,7 @@ public class VentanaPrincipal extends JFrame {
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
         centro.add(formulario, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tablaUnidades), BorderLayout.CENTER);
+        centro.add(crearScroll(tablaUnidades), BorderLayout.CENTER);
 
         panel.add(centro, BorderLayout.CENTER);
 
@@ -449,7 +531,7 @@ public class VentanaPrincipal extends JFrame {
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
         centro.add(formulario, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tablaSolicitudes), BorderLayout.CENTER);
+        centro.add(crearScroll(tablaSolicitudes), BorderLayout.CENTER);
         centro.add(acciones, BorderLayout.SOUTH);
 
         panel.add(centro, BorderLayout.CENTER);
@@ -537,7 +619,7 @@ public class VentanaPrincipal extends JFrame {
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
         centro.add(formulario, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tablaPendientes), BorderLayout.CENTER);
+        centro.add(crearScroll(tablaPendientes), BorderLayout.CENTER);
 
         panel.add(centro, BorderLayout.CENTER);
 
@@ -615,7 +697,7 @@ public class VentanaPrincipal extends JFrame {
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
         centro.add(superior, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tablaReportes), BorderLayout.CENTER);
+        centro.add(crearScroll(tablaReportes), BorderLayout.CENTER);
 
         panel.add(centro, BorderLayout.CENTER);
 
@@ -624,19 +706,26 @@ public class VentanaPrincipal extends JFrame {
 
     private JPanel crearFormulario(String[] etiquetas, java.awt.Component[] campos) {
         JPanel formulario = new JPanel(new GridLayout(0, 2, 13, 13));
-        formulario.setBackground(Color.WHITE);
         formulario.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(220, 226, 235)),
-            BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+        	    BorderFactory.createLineBorder(colorFondo, 2),
+        	    BorderFactory.createEmptyBorder(15, 15, 15, 15)
+        	));
+        formulario.setBackground(colorFondo);
 
         for (int i = 0; i < etiquetas.length; i++) {
             JLabel etiqueta = new JLabel(etiquetas[i]);
-            etiqueta.setFont(new Font("Arial", Font.BOLD, 13));
-            etiqueta.setForeground(colorLateral);
+            etiqueta.setFont(bodyFont(Font.BOLD, 14f));
+            etiqueta.setForeground(colorAcento);
 
+            campos[i].setFont(bodyFont(Font.PLAIN, 14f));
+            campos[i].setBackground(colorFondo);
+            campos[i].setForeground(colorAcento);
             formulario.add(etiqueta);
             formulario.add(campos[i]);
+            if (campos[i] instanceof JComboBox) {
+                estilizarCombo((JComboBox<?>) campos[i]);
+            }
+            
         }
 
         return formulario;
@@ -645,6 +734,12 @@ public class VentanaPrincipal extends JFrame {
     private JTextField crearCampo() {
         JTextField campo = new JTextField();
         campo.setPreferredSize(new Dimension(200, 30));
+        campo.setFont(bodyFont(Font.PLAIN, 14f));
+        campo.setCaretColor(colorAcento);
+        campo.setBorder(BorderFactory.createCompoundBorder(
+        	    BorderFactory.createMatteBorder(0, 0, 2, 0, colorAcento),
+        	    BorderFactory.createEmptyBorder(2, 4, 2, 4)
+        	));
         return campo;
     }
 
@@ -659,32 +754,55 @@ public class VentanaPrincipal extends JFrame {
         };
 
         JTable tabla = new JTable(modelo);
-        tabla.setRowHeight(25);
-        tabla.setFont(new Font("Arial", Font.PLAIN, 12));
-        tabla.getTableHeader().setFont(new Font("Arial", Font.BOLD, 12));
+        tabla.setRowHeight(26);
+        tabla.setFont(bodyFont(Font.PLAIN, 13f));
+        tabla.setBackground(colorFondo);
+        tabla.setForeground(colorAcento);
+        tabla.setGridColor(colorSecundario);
+        tabla.setSelectionBackground(colorAcento);
+        tabla.setSelectionForeground(colorFondo);
+        tabla.getTableHeader().setFont(headerFont(Font.BOLD, 13f));
+        tabla.getTableHeader().setBackground(colorSecundario);
+        tabla.getTableHeader().setForeground(colorFondo);
         tabla.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tabla.getTableHeader().setBorder(BorderFactory.createLineBorder(colorFondo));
 
         return tabla;
+    }
+    
+    private JScrollPane crearScroll(JTable tabla) {
+        JScrollPane scroll = new JScrollPane(tabla);
+        scroll.getViewport().setBackground(colorFondo);
+        scroll.setBorder(BorderFactory.createLineBorder(colorFondo, 2));
+        return scroll;
     }
 
     private JButton crearBotonPrincipal(String texto) {
         JButton boton = new JButton(texto);
-        boton.setBackground(colorPrincipal);
-        boton.setForeground(Color.WHITE);
-        boton.setFont(new Font("Arial", Font.BOLD, 13));
+        boton.setBackground(colorAcento);
+        boton.setForeground(colorFondo);
+        boton.setFont(bodyFont(Font.BOLD, 14f));
         boton.setFocusPainted(false);
+        boton.setBorder(BorderFactory.createCompoundBorder(
+        	    BorderFactory.createLineBorder(colorFondo),
+        	    BorderFactory.createEmptyBorder(6, 14, 6, 14)
+        	));
         return boton;
     }
 
     private JButton crearBotonSecundario(String texto) {
         JButton boton = new JButton(texto);
-        boton.setBackground(colorBoton);
-        boton.setForeground(Color.WHITE);
-        boton.setFont(new Font("Arial", Font.PLAIN, 12));
+        boton.setBackground(colorSecundario);
+        boton.setForeground(colorFondo);
+        boton.setFont(bodyFont(Font.BOLD, 13f));
         boton.setFocusPainted(false);
+        boton.setBorder(BorderFactory.createCompoundBorder(
+        	    BorderFactory.createLineBorder(colorFondo),
+        	    BorderFactory.createEmptyBorder(6, 14, 6, 14)
+        	));
         return boton;
     }
-
+    
     private void limpiarCampos(JTextField... campos) {
         for (JTextField campo : campos) {
             campo.setText("");
@@ -841,6 +959,84 @@ public class VentanaPrincipal extends JFrame {
 
         for (int i = 0; i < datos.length; i++) {
             modelo.addRow(datos[i]);
-        }
+        } 
+   
+    }
+    
+    private void estilizarCombo(JComboBox<?> combo) {
+        combo.setUI(new javax.swing.plaf.basic.BasicComboBoxUI() {
+
+            @Override
+            protected JButton createArrowButton() {
+                JButton flecha = new JButton() {
+                    private static final long serialVersionUID = 1L;
+
+                    @Override
+                    protected void paintComponent(java.awt.Graphics g) {
+                        java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                        g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                                java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+
+                        g2.setColor(colorFondo);
+                        g2.fillRect(0, 0, getWidth(), getHeight());
+
+                        int x = getWidth() / 2;
+                        int y = getHeight() / 2;
+                        g2.setColor(colorAcento); 
+                        g2.fillPolygon(
+                                new int[]{x - 5, x + 5, x},
+                                new int[]{y - 2, y - 2, y + 4},
+                                3);
+                        g2.dispose();
+                    }
+                };
+                flecha.setBorder(BorderFactory.createEmptyBorder());
+                flecha.setFocusable(false);
+                return flecha;
+            }
+
+            @Override
+            public void paintCurrentValue(java.awt.Graphics g,
+                    java.awt.Rectangle limites, boolean tieneFoco) {
+                super.paintCurrentValue(g, limites, false);
+            }
+
+            @Override
+            public void paintCurrentValueBackground(java.awt.Graphics g,
+                    java.awt.Rectangle limites, boolean tieneFoco) {
+                g.setColor(colorFondo);
+                g.fillRect(limites.x, limites.y, limites.width, limites.height);
+            }
+
+            @Override
+            protected javax.swing.plaf.basic.ComboPopup createPopup() {
+                javax.swing.plaf.basic.BasicComboPopup lista =
+                        new javax.swing.plaf.basic.BasicComboPopup(comboBox);
+                lista.setBorder(BorderFactory.createLineBorder(colorAcento));
+                return lista;
+            }
+        });
+
+        combo.setBackground(colorFondo);
+        combo.setForeground(colorAcento);
+        combo.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, colorAcento));
+
+        combo.setRenderer(new javax.swing.DefaultListCellRenderer() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public java.awt.Component getListCellRendererComponent(
+                    javax.swing.JList<?> lista, Object valor, int indice,
+                    boolean seleccionado, boolean tieneFoco) {
+                super.getListCellRendererComponent(
+                        lista, valor, indice, seleccionado, tieneFoco);
+
+                boolean resaltar = seleccionado && indice >= 0;
+                setBackground(resaltar ? colorAcento : colorFondo);
+                setForeground(resaltar ? colorFondo : colorAcento);
+                setBorder(BorderFactory.createEmptyBorder(3, 4, 3, 4));
+                return this;
+            }
+        });
     }
 }
