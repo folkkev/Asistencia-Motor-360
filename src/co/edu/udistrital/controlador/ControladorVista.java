@@ -2,23 +2,9 @@
 package co.edu.udistrital.controlador;
 
 import java.time.LocalDate;
-import co.edu.udistrital.modelo.Cliente;
-import co.edu.udistrital.modelo.Tecnico;
-import co.edu.udistrital.modelo.UnidadMovil;
-import co.edu.udistrital.modelo.SolicitudAsistencia;
-import co.edu.udistrital.modelo.Cliente.TipoCliente;
-import co.edu.udistrital.modelo.Tecnico.Especialidad;
-import co.edu.udistrital.modelo.Tecnico.EstadoVigente;
-import co.edu.udistrital.modelo.UnidadMovil.CategoriaUnidad;
-import co.edu.udistrital.modelo.UnidadMovil.EstadoOperativo;
-import co.edu.udistrital.modelo.SolicitudAsistencia.CongestionVial;
-import co.edu.udistrital.modelo.SolicitudAsistencia.NivelRiesgo;
-import co.edu.udistrital.modelo.SolicitudAsistencia.GravedadAveria;
-import co.edu.udistrital.modelo.estructuras.ListaEnlazada;
-import co.edu.udistrital.modelo.estructuras.Nodo;
-import co.edu.udistrital.modelo.estructuras.*;
+
 import co.edu.udistrital.modelo.*;
-import co.edu.udistrital.modelo.MaletinRepuesto.Auditoria;
+import co.edu.udistrital.modelo.estructuras.*;
 
 public class ControladorVista {
 
@@ -29,7 +15,7 @@ public class ControladorVista {
     }
 
     public String[] obtenerTiposCliente() {
-        TipoCliente[] tipos = TipoCliente.values();
+    		Cliente.TipoCliente[] tipos = Cliente.TipoCliente.values();
         String[] resultado = new String[tipos.length];
 
         for (int i = 0; i < tipos.length; i++) {
@@ -41,7 +27,7 @@ public class ControladorVista {
 
     public boolean registrarClienteDesdeVista(String cc, String nombre, String tipo, String telefono) {
         try {
-            controladorModelo.registrarCliente( Integer.parseInt(cc), nombre, TipoCliente.valueOf(tipo), Integer.parseInt(telefono));
+            controladorModelo.registrarCliente( Integer.parseInt(cc), nombre, Cliente.TipoCliente.valueOf(tipo), Integer.parseInt(telefono));
             return true;
         } catch (Exception e) {
             return false;
@@ -70,7 +56,7 @@ public class ControladorVista {
     }
 
     public String[] obtenerEspecialidades() {
-        Especialidad[] valores = Especialidad.values();
+        Tecnico.Especialidad[] valores = Tecnico.Especialidad.values();
         String[] resultado = new String[valores.length];
 
         for (int i = 0; i < valores.length; i++) {
@@ -81,7 +67,7 @@ public class ControladorVista {
     }
 
     public String[] obtenerEstadosTecnico() {
-        EstadoVigente[] valores = EstadoVigente.values();
+    		Tecnico.EstadoVigente[] valores = Tecnico.EstadoVigente.values();
         String[] resultado = new String[valores.length];
 
         for (int i = 0; i < valores.length; i++) {
@@ -94,7 +80,7 @@ public class ControladorVista {
     public boolean registrarTecnicoDesdeVista(String id, String nombre, String especialidad, String situacion, String sector, String estado) {
 
         try {
-            controladorModelo.registrarTecnico( id, nombre, Especialidad.valueOf(especialidad), situacion, sector, EstadoVigente.valueOf(estado));
+            controladorModelo.registrarTecnico( id, nombre, Tecnico.Especialidad.valueOf(especialidad), situacion, sector, Tecnico.EstadoVigente.valueOf(estado));
             return true;
         } catch (Exception e) {
             return false;
@@ -146,7 +132,7 @@ public class ControladorVista {
     }
 
     public String[] obtenerCategoriasUnidad() {
-        CategoriaUnidad[] valores = CategoriaUnidad.values();
+    		UnidadMovil.CategoriaUnidad[] valores = UnidadMovil.CategoriaUnidad.values();
         String[] resultado = new String[valores.length];
 
         for (int i = 0; i < valores.length; i++) {
@@ -157,7 +143,7 @@ public class ControladorVista {
     }
 
     public String[] obtenerEstadosOperativos() {
-        EstadoOperativo[] valores = EstadoOperativo.values();
+    		UnidadMovil.EstadoOperativo[] valores = UnidadMovil.EstadoOperativo.values();
         String[] resultado = new String[valores.length];
 
         for (int i = 0; i < valores.length; i++) {
@@ -169,7 +155,7 @@ public class ControladorVista {
 
     public boolean registrarUnidadDesdeVista(String categoria, String estado, String zona) {
         try {
-            controladorModelo.registrarUnidadMovil( CategoriaUnidad.valueOf(categoria), EstadoOperativo.valueOf(estado), zona);
+            controladorModelo.registrarUnidadMovil( UnidadMovil.CategoriaUnidad.valueOf(categoria), UnidadMovil.EstadoOperativo.valueOf(estado), zona);
             return true;
         } catch (Exception e) {
             return false;
@@ -219,7 +205,7 @@ public class ControladorVista {
     }
 
     public String[] obtenerCongestiones() {
-        CongestionVial[] valores = CongestionVial.values();
+    		SolicitudAsistencia.CongestionVial[] valores = SolicitudAsistencia.CongestionVial.values();
         String[] resultado = new String[valores.length];
 
         for (int i = 0; i < valores.length; i++) {
@@ -230,7 +216,7 @@ public class ControladorVista {
     }
 
     public String[] obtenerNivelesRiesgo() {
-        NivelRiesgo[] valores = NivelRiesgo.values();
+    		SolicitudAsistencia.NivelRiesgo[] valores = SolicitudAsistencia.NivelRiesgo.values();
         String[] resultado = new String[valores.length];
 
         for (int i = 0; i < valores.length; i++) {
@@ -241,7 +227,7 @@ public class ControladorVista {
     }
 
     public String[] obtenerGravedadesAveria() {
-        GravedadAveria[] valores = GravedadAveria.values();
+    		SolicitudAsistencia.GravedadAveria[] valores = SolicitudAsistencia.GravedadAveria.values();
         String[] resultado = new String[valores.length];
 
         for (int i = 0; i < valores.length; i++) {
@@ -264,7 +250,8 @@ public class ControladorVista {
                 return false;
             }
 
-            controladorModelo.crearSolicitud(cliente, ubicacion, CongestionVial.valueOf(congestion), NivelRiesgo.valueOf(riesgo), GravedadAveria.valueOf(gravedad));
+            controladorModelo.crearSolicitud(cliente, ubicacion, SolicitudAsistencia.CongestionVial.valueOf(congestion), 
+            		SolicitudAsistencia.NivelRiesgo.valueOf(riesgo), SolicitudAsistencia.GravedadAveria.valueOf(gravedad));
 
             return true;
         } catch (Exception e) {
@@ -391,9 +378,9 @@ public class ControladorVista {
                 return false;
             }
 
-            CongestionVial nuevaCongestion = CongestionVial.valueOf(congestion);
-            NivelRiesgo nuevoRiesgo = NivelRiesgo.valueOf(riesgo);
-            GravedadAveria nuevaGravedad = GravedadAveria.valueOf(gravedad);
+            SolicitudAsistencia.CongestionVial nuevaCongestion =SolicitudAsistencia. CongestionVial.valueOf(congestion);
+            SolicitudAsistencia.NivelRiesgo nuevoRiesgo = SolicitudAsistencia.NivelRiesgo.valueOf(riesgo);
+            SolicitudAsistencia.GravedadAveria nuevaGravedad = SolicitudAsistencia.GravedadAveria.valueOf(gravedad);
 
             return controladorModelo.actualizarPrioridad( solicitud, nuevaCongestion, nuevoRiesgo, nuevaGravedad);
 
@@ -496,13 +483,16 @@ public class ControladorVista {
 
     public boolean solucionarSolicitudDesdeVista(String idSolicitud) {
         try {
-            SolicitudAsistencia solicitud =
-                    controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
+            SolicitudAsistencia solicitud = controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
+            if (solicitud == null) {
+                return false;
+            }
             return controladorModelo.solucionarSolicitud(solicitud);
-        } catch (NumberFormatException e) {
+        } catch (Exception e) {
             return false;
         }
     }
+    
     public boolean auditarSiguienteMaletinDesdeVista(String estadoAuditoria) {
         try {
             if (estadoAuditoria == null) {

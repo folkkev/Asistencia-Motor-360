@@ -19,8 +19,7 @@ public class MaletinRepuesto {
 
 
 
-    public MaletinRepuesto(int codigoMaletin, UnidadMovil unidad,
-                           Tecnico tecnico, Auditoria auditoria, int idSolicitud) {
+    public MaletinRepuesto(int codigoMaletin, UnidadMovil unidad, Tecnico tecnico, Auditoria auditoria, int idSolicitud) {
         if (codigoMaletin <= 0 || unidad == null || tecnico == null || auditoria == null) {
             throw new IllegalArgumentException("Datos del maletín de repuesto inválidos");
         }

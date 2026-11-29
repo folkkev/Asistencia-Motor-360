@@ -104,10 +104,6 @@ public class Tecnico {
         return disponible && estadoVigente == EstadoVigente.ACTIVO;
     }
 
-    public void setDisponible(boolean disponible) {
-        this.disponible = disponible  && estadoVigente == EstadoVigente.ACTIVO;
-    }
-
     public boolean ocupar() {
         if (!isDisponible()) {
             return false;

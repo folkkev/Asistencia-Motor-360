@@ -72,30 +72,6 @@ public class UnidadMovil {
         }
     }
 
-    public void enviarAMantenimiento() {
-        estadoOperativo = EstadoOperativo.MANTENIMIENTO;
-        nivelDisponibilidad = NivelDisponibilidad.NO_DISPONIBLE;
-    }
-
-    public void enviarATaller() {
-        estadoOperativo = EstadoOperativo.EN_TALLER;
-        nivelDisponibilidad = NivelDisponibilidad.NO_DISPONIBLE;
-    }
-
-    public void cambiarEstadoOperativo(EstadoOperativo estadoOperativo) {
-        if (estadoOperativo == null) {
-            throw new IllegalArgumentException("El estado operativo no puede ser nulo");
-        }
-
-        this.estadoOperativo = estadoOperativo;
-
-        if (estadoOperativo == EstadoOperativo.EN_TALLER || estadoOperativo == EstadoOperativo.MANTENIMIENTO) {
-            nivelDisponibilidad = NivelDisponibilidad.NO_DISPONIBLE;
-        } else if (nivelDisponibilidad != NivelDisponibilidad.ASIGNADA) {
-            nivelDisponibilidad = NivelDisponibilidad.DISPONIBLE;
-        }
-    }
-
     public UUID getUuid() {
         return uuid;
     }

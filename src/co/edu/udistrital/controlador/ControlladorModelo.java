@@ -117,10 +117,8 @@ public class ControlladorModelo {
     }
 
     public boolean asignarSolicitud(SolicitudAsistencia solicitud, UnidadMovil unidad, Tecnico tecnico) {
-        if (solicitud == null || unidad == null || tecnico == null
-                || !solicitudes.contiene(solicitud)
-                || !unidades.contiene(unidad)
-                || !tecnicos.contiene(tecnico)) {
+        if (solicitud == null || unidad == null || tecnico == null|| !solicitudes.contiene(solicitud)
+        		|| !unidades.contiene(unidad) || !tecnicos.contiene(tecnico)) {
             return false;
         }
 
@@ -145,9 +143,7 @@ public class ControlladorModelo {
             return false;
         }
 
-        if (solicitud.getEstadoSolicitud() != EstadoSolicitud.ATENDIDA
-                || solicitud.getUnidadAsignada() == null
-                || solicitud.getTecnicoAsignado() == null) {
+        if (solicitud.getEstadoSolicitud() != EstadoSolicitud.ATENDIDA || solicitud.getUnidadAsignada() == null || solicitud.getTecnicoAsignado() == null) {
             return false;
         }
 
@@ -158,13 +154,7 @@ public class ControlladorModelo {
             return false;
         }
 
-        MaletinRepuesto maletin = new MaletinRepuesto(
-            siguienteCodigoMaletin++,
-            unidad,
-            tecnico,
-            MaletinRepuesto.Auditoria.EN_AUDITORIA,
-            solicitud.getIdSolicitud()
-        );
+        MaletinRepuesto maletin = new MaletinRepuesto( siguienteCodigoMaletin++, unidad, tecnico, MaletinRepuesto.Auditoria.EN_AUDITORIA, solicitud.getIdSolicitud());
         pilaAuditoriaMaletines.push(maletin);
 
         retirarDeColas(solicitud);
@@ -172,8 +162,7 @@ public class ControlladorModelo {
     }
 
     public MaletinRepuesto auditarSiguienteMaletin(MaletinRepuesto.Auditoria estadoFinal) {
-        if (pilaAuditoriaMaletines.estaVacia() || estadoFinal == null
-                || estadoFinal == MaletinRepuesto.Auditoria.EN_AUDITORIA) {
+        if (pilaAuditoriaMaletines.estaVacia() || estadoFinal == null || estadoFinal == MaletinRepuesto.Auditoria.EN_AUDITORIA) {
             return null;
         }
 
@@ -474,9 +463,8 @@ public class ControlladorModelo {
 	}
     public boolean actualizarPrioridad(SolicitudAsistencia solicitud, CongestionVial congestion,
             NivelRiesgo riesgo, GravedadAveria gravedad) {
-        if (solicitud == null || congestion == null || riesgo == null || gravedad == null
-                || !solicitudes.contiene(solicitud)
-                || solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
+        if (solicitud == null || congestion == null || riesgo == null || gravedad == null || !solicitudes.contiene(solicitud)
+        		|| solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
             return false;
         }
         solicitud.setCongestionVial(congestion);
