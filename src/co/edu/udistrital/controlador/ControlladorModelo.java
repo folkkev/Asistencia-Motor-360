@@ -125,12 +125,19 @@ public class ControlladorModelo {
         return true;
     }
 
-    public boolean actualizarPrioridad(SolicitudAsistencia solicitud) {
-        if (solicitud == null || !solicitudes.contiene(solicitud) || solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
+    public boolean actualizarPrioridad( SolicitudAsistencia solicitud,  SolicitudAsistencia.CongestionVial congestion, SolicitudAsistencia.NivelRiesgo riesgo,  SolicitudAsistencia.GravedadAveria gravedad) {
+        if (solicitud == null || !solicitudes.contiene(solicitud) || solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE
+                || congestion == null || riesgo == null || gravedad == null) {
             return false;
         }
-        solicitud.recalcularTriage();
+
         retirarDeColas(solicitud);
+
+        solicitud.setCongestionVial(congestion);
+        solicitud.setNivelRiesgo(riesgo);
+        solicitud.setGravedadAveria(gravedad);
+        solicitud.recalcularTriage();
+
         encolarPorPrioridad(solicitud);
 
         return true;
@@ -191,6 +198,23 @@ public class ControlladorModelo {
         }
 
         return pendientes;
+    }
+    
+    public ListaEnlazada<SolicitudAsistencia> obtenerSolicitudesAtendidas() {
+        ListaEnlazada<SolicitudAsistencia> resultado = new ListaEnlazada<>();
+
+        Nodo<SolicitudAsistencia> actual = solicitudes.getCabeza();
+
+        while (actual != null) {
+            SolicitudAsistencia solicitud = actual.getDato();
+            if (solicitud.getEstadoSolicitud().name().equals("ATENDIDA")) {
+                resultado.agregar(solicitud);
+            }
+
+            actual = actual.getSiguiente();
+        }
+
+        return resultado;
     }
 
     private void retirarDeColas(SolicitudAsistencia solicitud) {
@@ -338,6 +362,10 @@ public class ControlladorModelo {
 	    return null;
 	}
 	
+	public boolean existeSolicitud(int idSolicitud) {
+	    return buscarSolicitudPorId(idSolicitud) != null;
+	}
+	
 	public ListaEnlazada<SolicitudAsistencia> getSolicitudesPendientes() {
 	    return obtenerSolicitudesPendientes();
 	}
@@ -350,9 +378,63 @@ public class ControlladorModelo {
 	    return unidades;
 	}
 	
-	public boolean existeSolicitud(int idSolicitud) {
-	    return buscarSolicitudPorId(idSolicitud) != null;
+	public boolean eliminarCliente(int cc) {
+	    Cliente cliente = buscarClientePorCC(cc);
+	    if (cliente == null) {
+	        return false;
+	    }
+	
+	    Nodo<SolicitudAsistencia> actual = solicitudes.getCabeza();
+	
+	    while (actual != null) {
+	        if (actual.getDato().getCliente() == cliente) {
+	            return false;
+	        }
+	
+	        actual = actual.getSiguiente();
+	    }
+	
+	    return clientes.eliminarElemento(cliente);
 	}
+	
+	public boolean eliminarTecnico(String idTecnico) {
+	    Tecnico tecnico = buscarTecnicoPorId(idTecnico);
+
+	    if (tecnico == null) {
+	        return false;
+	    }
+
+	    if (tecnico.isDisponible()) {
+	        return tecnicos.eliminarElemento(tecnico);
+	    }
+
+	    if (tecnico.getEstadoVigente() == Tecnico.EstadoVigente.INACTIVO) {
+	        return tecnicos.eliminarElemento(tecnico);
+	    }
+
+	    return false;
+	}
+	
+	public boolean eliminarUnidad(String uuid) {
+	    UnidadMovil unidad = buscarUnidadPorUUID(uuid);
+	    if (unidad == null || !unidad.puedeAsignarse()) {
+	        return false;
+	    }
+	
+	    return unidades.eliminarElemento(unidad);
+	}
+	
+	public boolean eliminarSolicitud(int idSolicitud) {
+	    SolicitudAsistencia solicitud = buscarSolicitudPorId(idSolicitud);
+	    if (solicitud == null|| solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
+	        return false;
+	    }
+	
+	    retirarDeColas(solicitud);
+	
+	    return solicitudes.eliminarElemento(solicitud);
+	}
+
 
     public ListaEnlazada<Cliente> getClientes() {
         return clientes;

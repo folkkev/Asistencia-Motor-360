@@ -30,8 +30,8 @@ public class VentanaPrincipal extends JFrame {
     private JPanel panelContenido;
     private CardLayout cardLayout;
 
-    private final Color colorFondo = new Color(255, 253, 248);      // 60%(232, 84, 30)
-    private final Color colorSecundario = new Color(70, 26, 25);  // 30%new Color(247, 199, 82)
+    private final Color colorFondo = new Color(255, 253, 248);      
+    private final Color colorSecundario = new Color(70, 26, 25);  
     private final Color colorAcento = new Color(27, 42, 74);
     
     private JButton[] botonesMenu;
@@ -44,6 +44,7 @@ public class VentanaPrincipal extends JFrame {
     private JTable tablaUnidades;
     private JTable tablaSolicitudes;
     private JTable tablaPendientes;
+    private JTable tablaAtendidas;
     private JTable tablaReportes;
 
     private JTextField campoCC;
@@ -73,7 +74,7 @@ public class VentanaPrincipal extends JFrame {
     private JComboBox<String> comboTecnico;
 
     public VentanaPrincipal(ControladorVista controladorVista) {
-        this.controladorVista = controladorVista;
+    	this.controladorVista = controladorVista;
         cargarFuentes();
         configurarVentana();
         inicializarComponentes();
@@ -87,8 +88,7 @@ public class VentanaPrincipal extends JFrame {
                 Font.PLAIN, 14f, "Nunito Sans", Font.PLAIN);
     }
 
-    private Font cargarFuentePersonalizada(String rutaRecurso, int estiloCarga, float tamano,
-                                           String nombreSistema, int estiloFallback) {
+    private Font cargarFuentePersonalizada(String rutaRecurso, int estiloCarga, float tamano, String nombreSistema, int estiloFallback) {
         try (java.io.InputStream is = getClass().getResourceAsStream(rutaRecurso)) {
             if (is != null) {
                 Font base = Font.createFont(Font.TRUETYPE_FONT, is);
@@ -133,33 +133,29 @@ public class VentanaPrincipal extends JFrame {
 
     private JPanel crearMenuLateral() {
         JPanel menu = new JPanel(new BorderLayout());
-        menu.setPreferredSize(new Dimension(235, 0));
+        menu.setPreferredSize(new Dimension(230, 0));
         menu.setBackground(colorSecundario);
 
+        tarjetasMenu = new String[]{"inicio", "clientes", "tecnicos", "unidades", "solicitudes", "asignaciones", "reportes" };
+            String[] etiquetasMenu = {"Inicio", "Clientes", "Técnicos", "Unidades móviles", "Solicitudes", "Asignaciones", "Reportes"};
+            botonesMenu = new JButton[tarjetasMenu.length];
 
-        tarjetasMenu = new String[]{
-            "inicio", "clientes", "tecnicos", "unidades", "solicitudes", "asignaciones", "reportes"
-        };
-        String[] etiquetasMenu = {
-            "Inicio", "Clientes", "Técnicos", "Unidades móviles", "Solicitudes", "Asignaciones", "Reportes"
-        };
-        botonesMenu = new JButton[tarjetasMenu.length];
+            JPanel opciones = new JPanel(new GridLayout(tarjetasMenu.length, 1, 0, 10));
+            opciones.setBackground(colorSecundario);
+            opciones.setBorder(BorderFactory.createEmptyBorder(15, 0, 15, 0));
 
-        JPanel opciones = new JPanel(new GridLayout(tarjetasMenu.length, 1, 0, 10));
-        opciones.setBackground(colorSecundario);
-        opciones.setBorder(BorderFactory.createEmptyBorder(15, 0, 15, 0));
+            for (int i = 0; i < tarjetasMenu.length; i++) {
+                botonesMenu[i] = crearBotonMenu(etiquetasMenu[i], tarjetasMenu[i]);
+                opciones.add(botonesMenu[i]);
+            }
 
-        for (int i = 0; i < tarjetasMenu.length; i++) {
-            botonesMenu[i] = crearBotonMenu(etiquetasMenu[i], tarjetasMenu[i]);
-            opciones.add(botonesMenu[i]);
+            marcarBotonActivo("inicio");
+
+            menu.add(opciones, BorderLayout.CENTER);
+
+            return menu;
         }
-
-        marcarBotonActivo("inicio");
-
-        menu.add(opciones, BorderLayout.CENTER);
-
-        return menu;
-    }
+    
 
     private JButton crearBotonMenu(String texto, String tarjeta) {
         JButton boton = new JButton(texto);
@@ -178,7 +174,6 @@ public class VentanaPrincipal extends JFrame {
     private void navegarA(String tarjeta) {
         cardLayout.show(panelContenido, tarjeta);
         marcarBotonActivo(tarjeta);
-
         if (tarjeta.equals("asignaciones")) {
             actualizarDatosAsignaciones();
         }
@@ -198,28 +193,7 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    private void agregarBoton(JPanel panel, String texto, String tarjeta) {
-        JButton boton = new JButton(texto);
-        boton.setFont(bodyFont(Font.BOLD, 15f));
-        boton.setForeground(colorAcento);
-        boton.setBackground(colorFondo);
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
-        boton.setPreferredSize(new Dimension(200, 45));
-
-        boton.addActionListener(e -> {
-            cardLayout.show(panelContenido, tarjeta);
-            if (tarjeta.equals("asignaciones")) {
-                actualizarDatosAsignaciones();
-            }
-            if (tarjeta.equals("reportes")) {
-                actualizarReportes();
-            }
-        });
-
-        panel.add(boton);
-    }
-    
+   
     private JPanel crearPanelContenido() {
         cardLayout = new CardLayout();
         panelContenido = new JPanel(cardLayout);
@@ -250,7 +224,7 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private JPanel crearInicio() {
-        JPanel panel = new JPanel(new BorderLayout(15, 15));
+    		JPanel panel = new JPanel(new BorderLayout(15, 15));
         panel.setBackground(colorFondo);
 
         JLabel etiqueta = new JLabel("Bienvenido a Asistencia Motor 360", SwingConstants.CENTER);
@@ -269,10 +243,11 @@ public class VentanaPrincipal extends JFrame {
 
         panel.add(contenido, BorderLayout.CENTER);
         return panel;
+
     }
 
     private JPanel crearTarjeta(String titulo, String destino) {
-        JPanel tarjeta = new JPanel(new BorderLayout());
+    	JPanel tarjeta = new JPanel(new BorderLayout());
         tarjeta.setBackground(colorFondo);
         tarjeta.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(colorFondo, 2),
@@ -297,6 +272,7 @@ public class VentanaPrincipal extends JFrame {
         tarjeta.add(boton, BorderLayout.SOUTH);
 
         return tarjeta;
+
     }
 
     private JPanel crearPanelClientes() {
@@ -319,16 +295,21 @@ public class VentanaPrincipal extends JFrame {
 
         formulario.add(registrar);
 
-        tablaClientes = crearTabla(
-            new String[]{"Cédula", "Nombre", "Tipo de cliente", "Teléfono"}
-        );
-
-        JPanel centro = new JPanel(new BorderLayout(10, 10));
-        centro.setBackground(colorFondo);
-        centro.add(formulario, BorderLayout.NORTH);
-        centro.add(crearScroll(tablaClientes), BorderLayout.CENTER);
-
-        panel.add(centro, BorderLayout.CENTER);
+        tablaClientes = crearTabla( new String[]{"Cédula", "Nombre", "Tipo de cliente", "Teléfono"});
+		JButton eliminar = crearBotonSecundario("Eliminar cliente seleccionado");
+		eliminar.addActionListener(e -> eliminarClienteSeleccionado());
+		
+		JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT));
+		acciones.setBackground(colorFondo);
+		acciones.add(eliminar);
+		
+		JPanel centro = new JPanel(new BorderLayout(10, 10));
+		centro.setBackground(colorFondo);
+		centro.add(formulario, BorderLayout.NORTH);
+		centro.add(crearScroll(tablaClientes), BorderLayout.CENTER);
+		centro.add(acciones, BorderLayout.SOUTH);
+		
+		panel.add(centro, BorderLayout.CENTER);
 
         return panel;
     }
@@ -365,14 +346,13 @@ public class VentanaPrincipal extends JFrame {
             controladorVista.obtenerEstadosTecnico()
         );
 
-        JPanel formulario = crearFormulario(
-            new String[]{
-                "Identificación",
-                "Nombre",
-                "Especialidad",
-                "Situación actual",
-                "Sector de patrullaje",
-                "Estado"
+        JPanel formulario = crearFormulario(new String[]{
+        		"Identificación",
+        		"Nombre",
+        		"Especialidad",
+        		"Situación actual",
+        		"Sector de patrullaje",
+        		"Estado"
             },
             new java.awt.Component[]{
                 campoIdTecnico,
@@ -390,7 +370,7 @@ public class VentanaPrincipal extends JFrame {
         formulario.add(registrar);
 
         tablaTecnicos = crearTabla(
-            new String[]{  
+            new String[]{
                 "Identificación",
                 "Nombre",
                 "Especialidad",
@@ -400,12 +380,21 @@ public class VentanaPrincipal extends JFrame {
             }
         );
 
-        JPanel centro = new JPanel(new BorderLayout(10, 10));
-        centro.setBackground(colorFondo);
-        centro.add(formulario, BorderLayout.NORTH);
-        centro.add(crearScroll(tablaTecnicos), BorderLayout.CENTER);
+		JButton eliminar = crearBotonSecundario("Eliminar técnico seleccionado");
+		eliminar.addActionListener(e -> eliminarTecnicoSeleccionado());
+		
+		JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT));
+		acciones.setBackground(colorFondo);
+		acciones.add(eliminar);
+		
+		JPanel centro = new JPanel(new BorderLayout(10, 10));
+		centro.setBackground(colorFondo);
+		centro.add(formulario, BorderLayout.NORTH);
+		centro.add(crearScroll(tablaTecnicos), BorderLayout.CENTER);
+		centro.add(acciones, BorderLayout.SOUTH);
+		
+		panel.add(centro, BorderLayout.CENTER);
 
-        panel.add(centro, BorderLayout.CENTER);
 
         return panel;
     }
@@ -452,12 +441,20 @@ public class VentanaPrincipal extends JFrame {
 
         tablaUnidades = crearTabla( new String[]{"UUID", "Categoría", "Estado operativo", "Zona"});
 
-        JPanel centro = new JPanel(new BorderLayout(10, 10));
-        centro.setBackground(colorFondo);
-        centro.add(formulario, BorderLayout.NORTH);
-        centro.add(crearScroll(tablaUnidades), BorderLayout.CENTER);
-
-        panel.add(centro, BorderLayout.CENTER);
+		JButton eliminar = crearBotonSecundario("Eliminar unidad seleccionada");
+		eliminar.addActionListener(e -> eliminarUnidadSeleccionada());
+		
+		JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT));
+		acciones.setBackground(colorFondo);
+		acciones.add(eliminar);
+		
+		JPanel centro = new JPanel(new BorderLayout(10, 10));
+		centro.setBackground(colorFondo);
+		centro.add(formulario, BorderLayout.NORTH);
+		centro.add(crearScroll(tablaUnidades), BorderLayout.CENTER);
+		centro.add(acciones, BorderLayout.SOUTH);
+		
+		panel.add(centro, BorderLayout.CENTER);
 
         return panel;
     }
@@ -489,13 +486,12 @@ public class VentanaPrincipal extends JFrame {
         comboRiesgo = new JComboBox<>( controladorVista.obtenerNivelesRiesgo());
         comboGravedad = new JComboBox<>( controladorVista.obtenerGravedadesAveria());
 
-        JPanel formulario = crearFormulario(
-            new String[]{
-                "Cédula del cliente",
-                "Ubicación",
-                "Congestión vial",
-                "Nivel de riesgo",
-                "Gravedad de la avería"
+        JPanel formulario = crearFormulario(new String[]{
+        		"Cédula del cliente",
+        		"Ubicación",
+        		"Congestión vial",
+        		"Nivel de riesgo",
+        		"Gravedad de la avería"
             },
             new java.awt.Component[]{
                 campoCCSolicitud,
@@ -510,23 +506,23 @@ public class VentanaPrincipal extends JFrame {
         crear.addActionListener(e -> crearSolicitud());
         formulario.add(crear);
 
-        tablaSolicitudes = crearTabla(
-            new String[]{
-                "ID",
-                "Cédula cliente",
-                "Ubicación",
-                "Estado",
-                "Prioridad",
-                "Puntaje"
+        tablaSolicitudes = crearTabla(new String[]{ "ID", "Cédula cliente", "Ubicación", "Estado", "Prioridad","Puntaje" });
+        tablaSolicitudes.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                cargarCondicionesSolicitudSeleccionada();
             }
-        );
-
-        JButton actualizar = crearBotonSecundario("Actualizar prioridad");
-        actualizar.addActionListener(e -> actualizarPrioridadSeleccionada());
-
-        JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        acciones.setBackground(colorFondo);
-        acciones.add(actualizar);
+        });
+        
+		JButton actualizar = crearBotonSecundario("Actualizar prioridad");
+		actualizar.addActionListener(e -> actualizarPrioridadSeleccionada());
+		
+		JButton eliminar = crearBotonSecundario("Eliminar solicitud seleccionada");
+		eliminar.addActionListener(e -> eliminarSolicitudSeleccionada());
+		
+		JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT));
+		acciones.setBackground(colorFondo);
+		acciones.add(actualizar);
+		acciones.add(eliminar);
 
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
@@ -566,14 +562,154 @@ public class VentanaPrincipal extends JFrame {
             return;
         }
 
+        fila = tablaSolicitudes.convertRowIndexToModel(fila);
+        String estado = tablaSolicitudes.getValueAt(fila, 3).toString();
+
+        if (!estado.equals("PENDIENTE")) {
+            mostrarMensaje("Solo puedes modificar la prioridad de solicitudes pendientes.");
+            return;
+        }
+
         String id = tablaSolicitudes.getValueAt(fila, 0).toString();
-        boolean resultado = controladorVista.actualizarPrioridadDesdeVista(id);
-        mostrarResultado(resultado, "Prioridad actualizada correctamente.");
+
+        String congestion = comboCongestion.getSelectedItem().toString();
+        String riesgo = comboRiesgo.getSelectedItem().toString();
+        String gravedad = comboGravedad.getSelectedItem().toString();
+
+        boolean resultado = controladorVista.actualizarPrioridadDesdeVista( id, congestion, riesgo, gravedad );
+        mostrarResultado(resultado, "Condiciones y prioridad actualizadas correctamente.");
+
         if (resultado) {
             actualizarSolicitudes();
             actualizarDatosAsignaciones();
+            actualizarInicio();
         }
     }
+    
+    private void cargarCondicionesSolicitudSeleccionada() {
+        int fila = tablaSolicitudes.getSelectedRow();
+        if (fila == -1) {
+            return;
+        }
+        fila = tablaSolicitudes.convertRowIndexToModel(fila);
+        String id = tablaSolicitudes.getValueAt(fila, 0).toString();
+        String[] condiciones =  controladorVista.obtenerCondicionesSolicitud(id);
+        if (condiciones == null) {
+            return;
+        }
+
+        comboCongestion.setSelectedItem(condiciones[0]);
+        comboRiesgo.setSelectedItem(condiciones[1]);
+        comboGravedad.setSelectedItem(condiciones[2]);
+    }
+    
+
+	private void eliminarClienteSeleccionado() {
+	    int fila = tablaClientes.getSelectedRow();
+	    if (fila == -1) {
+	        mostrarMensaje("Selecciona un cliente de la tabla.");
+	        return;
+	    }
+	
+	    fila = tablaClientes.convertRowIndexToModel(fila);
+	    String cc = tablaClientes.getValueAt(fila, 0).toString();
+	
+	    int confirmacion = JOptionPane.showConfirmDialog(
+	        this,"¿Deseas eliminar el cliente con cédula " + cc + "?", "Confirmar eliminación",JOptionPane.YES_NO_OPTION );
+	
+	    if (confirmacion != JOptionPane.YES_OPTION) {
+	        return;
+	    }
+	
+	    boolean resultado = controladorVista.eliminarClienteDesdeVista(cc);
+	    mostrarResultado(resultado, "Cliente eliminado correctamente.");
+	    if (resultado) {
+	        actualizarClientes();
+	        actualizarInicio();
+	    }
+	}
+	
+	private void eliminarTecnicoSeleccionado() {
+	    int fila = tablaTecnicos.getSelectedRow();
+	    if (fila == -1) {
+	        mostrarMensaje("Selecciona un técnico de la tabla.");
+	        return;
+	    }
+	
+	    fila = tablaTecnicos.convertRowIndexToModel(fila);
+	    String id = tablaTecnicos.getValueAt(fila, 0).toString();
+	
+	    int confirmacion = JOptionPane.showConfirmDialog(
+	        this,"¿Deseas eliminar al técnico con identificación " + id + "?", "Confirmar eliminación",JOptionPane.YES_NO_OPTION);
+	
+	    if (confirmacion != JOptionPane.YES_OPTION) {
+	        return;
+	    }
+	
+	    boolean resultado = controladorVista.eliminarTecnicoDesdeVista(id);
+	    mostrarResultado(resultado, "Técnico eliminado correctamente.");
+	
+	    if (resultado) {
+	        actualizarTecnicos();
+	        actualizarDatosAsignaciones();
+	        actualizarInicio();
+	    }
+	}
+	
+	private void eliminarUnidadSeleccionada() {
+	    int fila = tablaUnidades.getSelectedRow();
+	    if (fila == -1) {
+	        mostrarMensaje("Selecciona una unidad móvil de la tabla.");
+	        return;
+	    }
+	
+	    fila = tablaUnidades.convertRowIndexToModel(fila);
+	    String uuid = tablaUnidades.getValueAt(fila, 0).toString();
+	
+	    int confirmacion = JOptionPane.showConfirmDialog(
+	        this, "¿Deseas eliminar esta unidad móvil?", "Confirmar eliminación",JOptionPane.YES_NO_OPTION );
+	
+	    if (confirmacion != JOptionPane.YES_OPTION) {
+	        return;
+	    }
+	
+	    boolean resultado = controladorVista.eliminarUnidadDesdeVista(uuid);
+	    mostrarResultado(resultado, "Unidad móvil eliminada correctamente.");
+	
+	    if (resultado) {
+	        actualizarUnidades();
+	        actualizarDatosAsignaciones();
+	        actualizarInicio();
+	    }
+	}
+	
+	private void eliminarSolicitudSeleccionada() {
+	    int fila = tablaSolicitudes.getSelectedRow();
+	    if (fila == -1) {
+	        mostrarMensaje("Selecciona una solicitud de la tabla.");
+	        return;
+	    }
+	
+	    fila = tablaSolicitudes.convertRowIndexToModel(fila);
+	    String id = tablaSolicitudes.getValueAt(fila, 0).toString();
+	
+	    int confirmacion = JOptionPane.showConfirmDialog(
+	        this, "¿Deseas eliminar la solicitud número " + id + "?", "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
+	
+	    if (confirmacion != JOptionPane.YES_OPTION) {
+	        return;
+	    }
+	
+	    boolean resultado = controladorVista.eliminarSolicitudDesdeVista(id);
+	    mostrarResultado(resultado, "Solicitud eliminada correctamente.");
+	
+	    if (resultado) {
+	        actualizarSolicitudes();
+	        actualizarDatosAsignaciones();
+	        actualizarInicio();
+	    }
+	}
+
 
     private JPanel crearPanelAsignaciones() {
         JPanel panel = crearPanelBase("Asignación de recursos");
@@ -582,11 +718,10 @@ public class VentanaPrincipal extends JFrame {
         comboUnidad = new JComboBox<>();
         comboTecnico = new JComboBox<>();
 
-        JPanel formulario = crearFormulario(
-            new String[]{
-                "Solicitud pendiente",
-                "Unidad móvil disponible",
-                "Técnico disponible"
+        JPanel formulario = crearFormulario(new String[]{
+        		"Solicitud pendiente",
+        		"Unidad móvil disponible",
+        		"Técnico disponible"
             },
             new java.awt.Component[]{
                 comboSolicitud,
@@ -607,22 +742,47 @@ public class VentanaPrincipal extends JFrame {
         formulario.add(solucionar);
 
         tablaPendientes = crearTabla(
-            new String[]{
-                "ID",
-                "Cédula cliente",
-                "Ubicación",
-                "Prioridad",
-                "Estado"
-            }
-        );
+        	    new String[]{
+        	        "ID",
+        	        "Cédula cliente",
+        	        "Ubicación",
+        	        "Prioridad",
+        	        "Estado"
+        	    }
+        	);
 
-        JPanel centro = new JPanel(new BorderLayout(10, 10));
-        centro.setBackground(colorFondo);
-        centro.add(formulario, BorderLayout.NORTH);
-        centro.add(crearScroll(tablaPendientes), BorderLayout.CENTER);
+        	tablaAtendidas = crearTabla(
+        	    new String[]{
+        	        "ID",
+        	        "Cédula cliente",
+        	        "Ubicación",
+        	        "Prioridad",
+        	        "Estado"
+        	    }
+        	);
 
-        panel.add(centro, BorderLayout.CENTER);
+        	JPanel tablas = new JPanel(new GridLayout(2, 1, 10, 10));
+        	tablas.setBackground(colorFondo);
 
+        	JPanel panelPendientes = new JPanel(new BorderLayout(5, 5));
+        	panelPendientes.setBackground(colorFondo);
+        	panelPendientes.add(new JLabel("Solicitudes pendientes"), BorderLayout.NORTH);
+        	panelPendientes.add(crearScroll(tablaPendientes), BorderLayout.CENTER);
+
+        	JPanel panelAtendidas = new JPanel(new BorderLayout(5, 5));
+        	panelAtendidas.setBackground(colorFondo);
+        	panelAtendidas.add(new JLabel("Solicitudes atendidas - listas para solucionar"), BorderLayout.NORTH);
+        	panelAtendidas.add(crearScroll(tablaAtendidas), BorderLayout.CENTER);
+
+        	tablas.add(panelPendientes);
+        	tablas.add(panelAtendidas);
+
+        	JPanel centro = new JPanel(new BorderLayout(10, 10));
+        	centro.setBackground(colorFondo);
+        	centro.add(formulario, BorderLayout.NORTH);
+        	centro.add(tablas, BorderLayout.CENTER);
+
+        	panel.add(centro, BorderLayout.CENTER);
         return panel;
     }
 
@@ -660,13 +820,22 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void solucionarSolicitud() {
-        int fila = tablaPendientes.getSelectedRow();
+        int fila = tablaAtendidas.getSelectedRow();
         if (fila == -1) {
-            mostrarMensaje("Selecciona una solicitud de la tabla.");
+            mostrarMensaje("Selecciona una solicitud atendida de la tabla inferior.");
             return;
         }
 
-        String id = tablaPendientes.getValueAt(fila, 0).toString();
+        fila = tablaAtendidas.convertRowIndexToModel(fila);
+
+        String id = tablaAtendidas.getValueAt(fila, 0).toString();
+
+        int confirmacion = JOptionPane.showConfirmDialog(
+            this, "¿Deseas marcar la solicitud " + id + " como solucionada?", "Confirmar solución", JOptionPane.YES_NO_OPTION);
+        if (confirmacion != JOptionPane.YES_OPTION) {
+            return;
+        }
+
         boolean resultado = controladorVista.solucionarSolicitudDesdeVista(id);
         mostrarResultado(resultado, "Solicitud marcada como solucionada.");
         if (resultado) {
@@ -705,31 +874,31 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private JPanel crearFormulario(String[] etiquetas, java.awt.Component[] campos) {
-        JPanel formulario = new JPanel(new GridLayout(0, 2, 13, 13));
-        formulario.setBorder(BorderFactory.createCompoundBorder(
-        	    BorderFactory.createLineBorder(colorFondo, 2),
-        	    BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        	));
-        formulario.setBackground(colorFondo);
+    	 JPanel formulario = new JPanel(new GridLayout(0, 2, 13, 13));
+         formulario.setBorder(BorderFactory.createCompoundBorder(
+         	    BorderFactory.createLineBorder(colorFondo, 2),
+         	    BorderFactory.createEmptyBorder(15, 15, 15, 15)));
+         formulario.setBackground(colorFondo);
 
-        for (int i = 0; i < etiquetas.length; i++) {
-            JLabel etiqueta = new JLabel(etiquetas[i]);
-            etiqueta.setFont(bodyFont(Font.BOLD, 14f));
-            etiqueta.setForeground(colorAcento);
+         for (int i = 0; i < etiquetas.length; i++) {
+             JLabel etiqueta = new JLabel(etiquetas[i]);
+             etiqueta.setFont(bodyFont(Font.BOLD, 14f));
+             etiqueta.setForeground(colorAcento);
 
-            campos[i].setFont(bodyFont(Font.PLAIN, 14f));
-            campos[i].setBackground(colorFondo);
-            campos[i].setForeground(colorAcento);
-            formulario.add(etiqueta);
-            formulario.add(campos[i]);
-            if (campos[i] instanceof JComboBox) {
-                estilizarCombo((JComboBox<?>) campos[i]);
-            }
-            
-        }
+             campos[i].setFont(bodyFont(Font.PLAIN, 14f));
+             campos[i].setBackground(colorFondo);
+             campos[i].setForeground(colorAcento);
+             formulario.add(etiqueta);
+             formulario.add(campos[i]);
+             if (campos[i] instanceof JComboBox) {
+                 estilizarCombo((JComboBox<?>) campos[i]);
+             }
+             
+         }
 
-        return formulario;
+         return formulario;
     }
+
 
     private JTextField crearCampo() {
         JTextField campo = new JTextField();
@@ -743,8 +912,9 @@ public class VentanaPrincipal extends JFrame {
         return campo;
     }
 
+
     private JTable crearTabla(String[] columnas) {
-        DefaultTableModel modelo = new DefaultTableModel(columnas, 0) {
+    	DefaultTableModel modelo = new DefaultTableModel(columnas, 0) {
             private static final long serialVersionUID = 1L;
 
             @Override
@@ -769,7 +939,7 @@ public class VentanaPrincipal extends JFrame {
 
         return tabla;
     }
-    
+
     private JScrollPane crearScroll(JTable tabla) {
         JScrollPane scroll = new JScrollPane(tabla);
         scroll.getViewport().setBackground(colorFondo);
@@ -785,8 +955,7 @@ public class VentanaPrincipal extends JFrame {
         boton.setFocusPainted(false);
         boton.setBorder(BorderFactory.createCompoundBorder(
         	    BorderFactory.createLineBorder(colorFondo),
-        	    BorderFactory.createEmptyBorder(6, 14, 6, 14)
-        	));
+        	    BorderFactory.createEmptyBorder(6, 14, 6, 14)	));
         return boton;
     }
 
@@ -798,11 +967,10 @@ public class VentanaPrincipal extends JFrame {
         boton.setFocusPainted(false);
         boton.setBorder(BorderFactory.createCompoundBorder(
         	    BorderFactory.createLineBorder(colorFondo),
-        	    BorderFactory.createEmptyBorder(6, 14, 6, 14)
-        	));
+        	    BorderFactory.createEmptyBorder(6, 14, 6, 14)));
         return boton;
     }
-    
+
     private void limpiarCampos(JTextField... campos) {
         for (JTextField campo : campos) {
             campo.setText("");
@@ -870,9 +1038,12 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void actualizarDatosAsignaciones() {
-        if (tablaPendientes != null) {
-            cargarTabla(tablaPendientes, controladorVista.obtenerSolicitudesPendientes());
-        }
+	    	if (tablaPendientes != null) {
+	    	    cargarTabla(tablaPendientes, controladorVista.obtenerSolicitudesPendientes());
+	    	}
+	    	if (tablaAtendidas != null) {
+	    	    cargarTabla(tablaAtendidas, controladorVista.obtenerSolicitudesAtendidas());
+	    	}
 
         if (comboSolicitud != null) {
             comboSolicitud.removeAllItems();
@@ -908,9 +1079,11 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void actualizarReportes() {
-        if (tablaReportes != null) {
-            cargarTabla( tablaReportes, controladorVista.obtenerDatosSolicitudesSolucionadasHoy());
+        if (tablaReportes == null) {
+            return;
         }
+
+        cargarTabla( tablaReportes, controladorVista.obtenerDatosSolicitudesSolucionadasHoy());
     }
 
     private void actualizarInicio() {
@@ -959,8 +1132,7 @@ public class VentanaPrincipal extends JFrame {
 
         for (int i = 0; i < datos.length; i++) {
             modelo.addRow(datos[i]);
-        } 
-   
+        }
     }
     
     private void estilizarCombo(JComboBox<?> combo) {
@@ -1039,4 +1211,5 @@ public class VentanaPrincipal extends JFrame {
             }
         });
     }
+
 }

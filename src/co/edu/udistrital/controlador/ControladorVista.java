@@ -316,6 +316,30 @@ public class ControladorVista {
 
         return datos;
     }
+    
+    public String[][] obtenerSolicitudesAtendidas() {
+        ListaEnlazada<SolicitudAsistencia> lista =controladorModelo.obtenerSolicitudesAtendidas();
+        String[][] datos = new String[lista.getTamanio()][5];
+
+        Nodo<SolicitudAsistencia> actual = lista.getCabeza();
+
+        int i = 0;
+
+        while (actual != null) {
+            SolicitudAsistencia solicitud = actual.getDato();
+
+            datos[i][0] = String.valueOf(solicitud.getIdSolicitud());
+            datos[i][1] = String.valueOf(solicitud.getCliente().getCc());
+            datos[i][2] = solicitud.getUbicacion();
+            datos[i][3] = solicitud.getNivelPrioridad().name();
+            datos[i][4] = solicitud.getEstadoSolicitud().name();
+
+            i++;
+            actual = actual.getSiguiente();
+        }
+
+        return datos;
+    }
 
     public boolean asignarSolicitudDesdeVista(
             String idSolicitud,
@@ -371,21 +395,43 @@ public class ControladorVista {
         }
     }
 
-    public boolean actualizarPrioridadDesdeVista(String idSolicitud) {
+    public boolean actualizarPrioridadDesdeVista( String idSolicitud, String congestion, String riesgo, String gravedad) {
         try {
-            SolicitudAsistencia solicitud = controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
+            SolicitudAsistencia solicitud =  controladorModelo.buscarSolicitudPorId( Integer.parseInt(idSolicitud) );
             if (solicitud == null) {
                 return false;
             }
 
-            controladorModelo.actualizarPrioridad(solicitud);
-            return true;
+            CongestionVial nuevaCongestion = CongestionVial.valueOf(congestion);
+            NivelRiesgo nuevoRiesgo = NivelRiesgo.valueOf(riesgo);
+            GravedadAveria nuevaGravedad = GravedadAveria.valueOf(gravedad);
 
-        } catch (Exception e) {
+            return controladorModelo.actualizarPrioridad( solicitud, nuevaCongestion, nuevoRiesgo, nuevaGravedad);
+
+        } catch (IllegalArgumentException e) {
             return false;
         }
     }
+    
+    public String[] obtenerCondicionesSolicitud(String idSolicitud) {
 
+        try {
+            SolicitudAsistencia solicitud = controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud)  );
+            if (solicitud == null) {
+                return null;
+            }
+
+            return new String[]{
+                solicitud.getCongestionVial().name(),
+                solicitud.getNivelRiesgo().name(),
+                solicitud.getGravedadAveria().name()
+            };
+
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+    
     public String[][] obtenerDatosSolicitudesSolucionadasHoy() {
         ListaEnlazada<SolicitudAsistencia> lista = controladorModelo.getSolicitudes();
         String[][] temporal = new String[lista.getTamanio()][4];
@@ -419,4 +465,37 @@ public class ControladorVista {
 
         return resultado;
     }
+    
+	public boolean eliminarClienteDesdeVista(String cc) {
+	    try {
+	        return controladorModelo.eliminarCliente(Integer.parseInt(cc));
+	    } catch (Exception e) {
+	        return false;
+	    }
+	}
+	
+	public boolean eliminarTecnicoDesdeVista(String idTecnico) {
+	    try {
+	        return controladorModelo.eliminarTecnico(idTecnico);
+	    } catch (Exception e) {
+	        return false;
+	    }
+	}
+	
+	public boolean eliminarUnidadDesdeVista(String uuid) {
+	    try {
+	        return controladorModelo.eliminarUnidad(uuid);
+	    } catch (Exception e) {
+	        return false;
+	    }
+	}
+	
+	public boolean eliminarSolicitudDesdeVista(String idSolicitud) {
+	    try {
+	        return controladorModelo.eliminarSolicitud(Integer.parseInt(idSolicitud));
+	    } catch (Exception e) {
+	        return false;
+	    }
+	}
+
 }
