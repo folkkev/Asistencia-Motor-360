@@ -100,10 +100,7 @@ public class VentanaPrincipal extends JFrame {
         menu.setPreferredSize(new Dimension(230, 0));
         menu.setBackground(colorLateral);
 
-        JLabel titulo = new JLabel(
-            "<html><center>ASISTENCIA<br>MOTOR 360</center></html>",
-            SwingConstants.CENTER
-        );
+        JLabel titulo = new JLabel( "<html><center>ASISTENCIA<br>MOTOR 360</center></html>", SwingConstants.CENTER);
 
         titulo.setForeground(colorTexto);
         titulo.setFont(new Font("Arial", Font.BOLD, 22));
@@ -137,9 +134,7 @@ public class VentanaPrincipal extends JFrame {
         boton.setBorderPainted(false);
         boton.setPreferredSize(new Dimension(200, 45));
 
-        boton.addActionListener(e -> {
-            cardLayout.show(panelContenido, tarjeta);
-
+        boton.addActionListener(e -> {cardLayout.show(panelContenido, tarjeta);
             if (tarjeta.equals("asignaciones")) {
                 actualizarDatosAsignaciones();
             }
@@ -265,7 +260,6 @@ public class VentanaPrincipal extends JFrame {
         );
 
         mostrarResultado(resultado, "Cliente registrado correctamente.");
-
         if (resultado) {
             limpiarCampos(campoCC, campoNombreCliente, campoTelefono);
             actualizarClientes();
@@ -345,14 +339,8 @@ public class VentanaPrincipal extends JFrame {
         );
 
         mostrarResultado(resultado, "Técnico registrado correctamente.");
-
         if (resultado) {
-            limpiarCampos(
-                campoIdTecnico,
-                campoNombreTecnico,
-                campoSituacion,
-                campoSector
-            );
+            limpiarCampos( campoIdTecnico, campoNombreTecnico, campoSituacion, campoSector);
             actualizarTecnicos();
             actualizarDatosAsignaciones();
             actualizarInicio();
@@ -362,14 +350,8 @@ public class VentanaPrincipal extends JFrame {
     private JPanel crearPanelUnidades() {
         JPanel panel = crearPanelBase("Gestión de unidades móviles");
 
-        comboCategoriaUnidad = new JComboBox<>(
-            controladorVista.obtenerCategoriasUnidad()
-        );
-
-        comboEstadoUnidad = new JComboBox<>(
-            controladorVista.obtenerEstadosOperativos()
-        );
-
+        comboCategoriaUnidad = new JComboBox<>( controladorVista.obtenerCategoriasUnidad());
+        comboEstadoUnidad = new JComboBox<>(controladorVista.obtenerEstadosOperativos());
         campoZona = crearCampo();
 
         JPanel formulario = crearFormulario(
@@ -386,9 +368,7 @@ public class VentanaPrincipal extends JFrame {
 
         formulario.add(registrar);
 
-        tablaUnidades = crearTabla(
-            new String[]{"UUID", "Categoría", "Estado operativo", "Zona"}
-        );
+        tablaUnidades = crearTabla( new String[]{"UUID", "Categoría", "Estado operativo", "Zona"});
 
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
@@ -423,17 +403,9 @@ public class VentanaPrincipal extends JFrame {
         campoCCSolicitud = crearCampo();
         campoUbicacion = crearCampo();
 
-        comboCongestion = new JComboBox<>(
-            controladorVista.obtenerCongestiones()
-        );
-
-        comboRiesgo = new JComboBox<>(
-            controladorVista.obtenerNivelesRiesgo()
-        );
-
-        comboGravedad = new JComboBox<>(
-            controladorVista.obtenerGravedadesAveria()
-        );
+        comboCongestion = new JComboBox<>(controladorVista.obtenerCongestiones());
+        comboRiesgo = new JComboBox<>( controladorVista.obtenerNivelesRiesgo());
+        comboGravedad = new JComboBox<>( controladorVista.obtenerGravedadesAveria());
 
         JPanel formulario = crearFormulario(
             new String[]{
@@ -454,7 +426,6 @@ public class VentanaPrincipal extends JFrame {
 
         JButton crear = crearBotonPrincipal("Crear solicitud");
         crear.addActionListener(e -> crearSolicitud());
-
         formulario.add(crear);
 
         tablaSolicitudes = crearTabla(
@@ -514,11 +485,8 @@ public class VentanaPrincipal extends JFrame {
         }
 
         String id = tablaSolicitudes.getValueAt(fila, 0).toString();
-
         boolean resultado = controladorVista.actualizarPrioridadDesdeVista(id);
-
         mostrarResultado(resultado, "Prioridad actualizada correctamente.");
-
         if (resultado) {
             actualizarSolicitudes();
             actualizarDatosAsignaciones();
@@ -547,10 +515,8 @@ public class VentanaPrincipal extends JFrame {
 
         JButton asignar = crearBotonPrincipal("Asignar solicitud seleccionada");
         asignar.addActionListener(e -> asignarSolicitud());
-
         JButton siguiente = crearBotonSecundario("Asignar siguiente por prioridad");
         siguiente.addActionListener(e -> asignarSiguiente());
-
         JButton solucionar = crearBotonSecundario("Marcar como solucionada");
         solucionar.addActionListener(e -> solucionarSolicitud());
 
@@ -579,60 +545,33 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void asignarSolicitud() {
-        if (comboSolicitud.getSelectedItem() == null
-                || comboUnidad.getSelectedItem() == null
-                || comboTecnico.getSelectedItem() == null) {
+        if (comboSolicitud.getSelectedItem() == null|| comboUnidad.getSelectedItem() == null|| comboTecnico.getSelectedItem() == null) {
             mostrarMensaje("No hay suficientes recursos o solicitudes disponibles.");
             return;
         }
 
-        String idSolicitud = obtenerIdentificador(
-            comboSolicitud.getSelectedItem().toString()
-        );
+        String idSolicitud = obtenerIdentificador(comboSolicitud.getSelectedItem().toString() );
+        String uuidUnidad = obtenerIdentificador(comboUnidad.getSelectedItem().toString());
+        String idTecnico = obtenerIdentificador( comboTecnico.getSelectedItem().toString());
 
-        String uuidUnidad = obtenerIdentificador(
-            comboUnidad.getSelectedItem().toString()
-        );
-
-        String idTecnico = obtenerIdentificador(
-            comboTecnico.getSelectedItem().toString()
-        );
-
-        boolean resultado = controladorVista.asignarSolicitudDesdeVista(
-            idSolicitud,
-            uuidUnidad,
-            idTecnico
-        );
-
+        boolean resultado = controladorVista.asignarSolicitudDesdeVista( idSolicitud, uuidUnidad, idTecnico);
         mostrarResultado(resultado, "Solicitud asignada correctamente.");
-
         if (resultado) {
             actualizarDespuesDeAsignacion();
         }
     }
 
     private void asignarSiguiente() {
-        if (comboUnidad.getSelectedItem() == null
-                || comboTecnico.getSelectedItem() == null) {
+        if (comboUnidad.getSelectedItem() == null || comboTecnico.getSelectedItem() == null) {
             mostrarMensaje("No hay unidades o técnicos disponibles.");
             return;
         }
 
-        String uuidUnidad = obtenerIdentificador(
-            comboUnidad.getSelectedItem().toString()
-        );
+        String uuidUnidad = obtenerIdentificador( comboUnidad.getSelectedItem().toString() );
+        String idTecnico = obtenerIdentificador(comboTecnico.getSelectedItem().toString());
 
-        String idTecnico = obtenerIdentificador(
-            comboTecnico.getSelectedItem().toString()
-        );
-
-        boolean resultado = controladorVista.asignarSiguienteSolicitudDesdeVista(
-            uuidUnidad,
-            idTecnico
-        );
-
+        boolean resultado = controladorVista.asignarSiguienteSolicitudDesdeVista( uuidUnidad, idTecnico);
         mostrarResultado(resultado, "Siguiente solicitud asignada correctamente.");
-
         if (resultado) {
             actualizarDespuesDeAsignacion();
         }
@@ -640,18 +579,14 @@ public class VentanaPrincipal extends JFrame {
 
     private void solucionarSolicitud() {
         int fila = tablaPendientes.getSelectedRow();
-
         if (fila == -1) {
             mostrarMensaje("Selecciona una solicitud de la tabla.");
             return;
         }
 
         String id = tablaPendientes.getValueAt(fila, 0).toString();
-
         boolean resultado = controladorVista.solucionarSolicitudDesdeVista(id);
-
         mostrarResultado(resultado, "Solicitud marcada como solucionada.");
-
         if (resultado) {
             actualizarDespuesDeAsignacion();
             actualizarReportes();
@@ -761,8 +696,7 @@ public class VentanaPrincipal extends JFrame {
             JOptionPane.showMessageDialog(this, mensajeExito);
         } else {
             JOptionPane.showMessageDialog(
-                this,
-                "No se pudo realizar la operación. Verifica los datos y las reglas del sistema.",
+                this, "No se pudo realizar la operación. Verifica los datos y las reglas del sistema.",
                 "Operación no realizada",
                 JOptionPane.WARNING_MESSAGE
             );
@@ -819,10 +753,7 @@ public class VentanaPrincipal extends JFrame {
 
     private void actualizarDatosAsignaciones() {
         if (tablaPendientes != null) {
-            cargarTabla(
-                tablaPendientes,
-                controladorVista.obtenerSolicitudesPendientes()
-            );
+            cargarTabla(tablaPendientes, controladorVista.obtenerSolicitudesPendientes());
         }
 
         if (comboSolicitud != null) {
@@ -831,9 +762,7 @@ public class VentanaPrincipal extends JFrame {
             String[][] solicitudes = controladorVista.obtenerSolicitudesPendientes();
 
             for (int i = 0; i < solicitudes.length; i++) {
-                comboSolicitud.addItem(
-                    solicitudes[i][0] + " - " + solicitudes[i][2]
-                );
+                comboSolicitud.addItem(solicitudes[i][0] + " - " + solicitudes[i][2]);
             }
         }
 
@@ -855,19 +784,14 @@ public class VentanaPrincipal extends JFrame {
             String[][] tecnicos = controladorVista.obtenerTecnicosDisponibles();
 
             for (int i = 0; i < tecnicos.length; i++) {
-                comboTecnico.addItem(
-                    tecnicos[i][0] + " - " + tecnicos[i][1]
-                );
+                comboTecnico.addItem(tecnicos[i][0] + " - " + tecnicos[i][1]);
             }
         }
     }
 
     private void actualizarReportes() {
         if (tablaReportes != null) {
-            cargarTabla(
-                tablaReportes,
-                controladorVista.obtenerDatosSolicitudesSolucionadasHoy()
-            );
+            cargarTabla( tablaReportes, controladorVista.obtenerDatosSolicitudesSolucionadasHoy());
         }
     }
 

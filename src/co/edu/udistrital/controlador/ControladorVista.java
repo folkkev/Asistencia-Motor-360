@@ -38,12 +38,7 @@ public class ControladorVista {
 
     public boolean registrarClienteDesdeVista(String cc, String nombre, String tipo, String telefono) {
         try {
-            controladorModelo.registrarCliente(
-                Integer.parseInt(cc),
-                nombre,
-                TipoCliente.valueOf(tipo),
-                Integer.parseInt(telefono)
-            );
+            controladorModelo.registrarCliente( Integer.parseInt(cc), nombre, TipoCliente.valueOf(tipo), Integer.parseInt(telefono));
             return true;
         } catch (Exception e) {
             return false;
@@ -59,7 +54,6 @@ public class ControladorVista {
 
         while (actual != null) {
             Cliente cliente = actual.getDato();
-
             datos[i][0] = String.valueOf(cliente.getCc());
             datos[i][1] = cliente.getNombre();
             datos[i][2] = cliente.getTipoCliente().name();
@@ -94,23 +88,10 @@ public class ControladorVista {
         return resultado;
     }
 
-    public boolean registrarTecnicoDesdeVista(
-            String id,
-            String nombre,
-            String especialidad,
-            String situacion,
-            String sector,
-            String estado) {
+    public boolean registrarTecnicoDesdeVista(String id, String nombre, String especialidad, String situacion, String sector, String estado) {
 
         try {
-            controladorModelo.registrarTecnico(
-                id,
-                nombre,
-                Especialidad.valueOf(especialidad),
-                situacion,
-                sector,
-                EstadoVigente.valueOf(estado)
-            );
+            controladorModelo.registrarTecnico( id, nombre, Especialidad.valueOf(especialidad), situacion, sector, EstadoVigente.valueOf(estado));
             return true;
         } catch (Exception e) {
             return false;
@@ -185,11 +166,7 @@ public class ControladorVista {
 
     public boolean registrarUnidadDesdeVista(String categoria, String estado, String zona) {
         try {
-            controladorModelo.registrarUnidadMovil(
-                CategoriaUnidad.valueOf(categoria),
-                EstadoOperativo.valueOf(estado),
-                zona
-            );
+            controladorModelo.registrarUnidadMovil( CategoriaUnidad.valueOf(categoria), EstadoOperativo.valueOf(estado), zona);
             return true;
         } catch (Exception e) {
             return false;
@@ -279,21 +256,12 @@ public class ControladorVista {
             String gravedad) {
 
         try {
-            Cliente cliente = controladorModelo.buscarClientePorCC(
-                Integer.parseInt(ccCliente)
-            );
-
+            Cliente cliente = controladorModelo.buscarClientePorCC(Integer.parseInt(ccCliente));
             if (cliente == null) {
                 return false;
             }
 
-            controladorModelo.crearSolicitud(
-                cliente,
-                ubicacion,
-                CongestionVial.valueOf(congestion),
-                NivelRiesgo.valueOf(riesgo),
-                GravedadAveria.valueOf(gravedad)
-            );
+            controladorModelo.crearSolicitud(cliente, ubicacion, CongestionVial.valueOf(congestion), NivelRiesgo.valueOf(riesgo), GravedadAveria.valueOf(gravedad));
 
             return true;
         } catch (Exception e) {
@@ -326,8 +294,7 @@ public class ControladorVista {
     }
 
     public String[][] obtenerSolicitudesPendientes() {
-        ListaEnlazada<SolicitudAsistencia> lista =
-            controladorModelo.obtenerSolicitudesPendientes();
+        ListaEnlazada<SolicitudAsistencia> lista = controladorModelo.obtenerSolicitudesPendientes();
 
         String[][] datos = new String[lista.getTamanio()][5];
 
@@ -356,15 +323,9 @@ public class ControladorVista {
             String idTecnico) {
 
         try {
-            SolicitudAsistencia solicitud =
-                controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
-
-            UnidadMovil unidad =
-                controladorModelo.buscarUnidadPorUUID(uuidUnidad);
-
-            Tecnico tecnico =
-                controladorModelo.buscarTecnicoPorId(idTecnico);
-
+            SolicitudAsistencia solicitud =controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
+            UnidadMovil unidad = controladorModelo.buscarUnidadPorUUID(uuidUnidad);
+            Tecnico tecnico = controladorModelo.buscarTecnicoPorId(idTecnico);
             if (solicitud == null || unidad == null || tecnico == null) {
                 return false;
             }
@@ -382,16 +343,11 @@ public class ControladorVista {
             String idTecnico) {
 
         try {
-            UnidadMovil unidad =
-                controladorModelo.buscarUnidadPorUUID(uuidUnidad);
-
-            Tecnico tecnico =
-                controladorModelo.buscarTecnicoPorId(idTecnico);
-
+            UnidadMovil unidad =controladorModelo.buscarUnidadPorUUID(uuidUnidad);
+            Tecnico tecnico = controladorModelo.buscarTecnicoPorId(idTecnico);
             if (unidad == null || tecnico == null) {
                 return false;
             }
-
             controladorModelo.asignarSiguienteSolicitud(unidad, tecnico);
             return true;
 
@@ -402,9 +358,7 @@ public class ControladorVista {
 
     public boolean solucionarSolicitudDesdeVista(String idSolicitud) {
         try {
-            SolicitudAsistencia solicitud =
-                controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
-
+            SolicitudAsistencia solicitud = controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
             if (solicitud == null) {
                 return false;
             }
@@ -419,9 +373,7 @@ public class ControladorVista {
 
     public boolean actualizarPrioridadDesdeVista(String idSolicitud) {
         try {
-            SolicitudAsistencia solicitud =
-                controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
-
+            SolicitudAsistencia solicitud = controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
             if (solicitud == null) {
                 return false;
             }
@@ -444,7 +396,6 @@ public class ControladorVista {
 
         while (actual != null) {
             SolicitudAsistencia solicitud = actual.getDato();
-
             if (solicitud.getFechaSolucion() != null && solicitud.getFechaSolucion().toLocalDate().equals(hoy)) {
 
                 temporal[cantidad][0] = String.valueOf(solicitud.getIdSolicitud());
