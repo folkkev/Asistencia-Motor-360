@@ -1,6 +1,8 @@
 
 package co.edu.udistrital.modelo;
 
+import java.time.LocalDateTime;
+
 public class SolicitudAsistencia {
 
     private int idSolicitud;
@@ -14,6 +16,7 @@ public class SolicitudAsistencia {
     private GravedadAveria gravedadAveria;
     private NivelPrioridad nivelPrioridad;
     private int puntajePrioridad;
+    private LocalDateTime fechaSolucion;
 
     public enum EstadoSolicitud {
         PENDIENTE,
@@ -146,6 +149,7 @@ public class SolicitudAsistencia {
 
         unidadAsignada = null;
         tecnicoAsignado = null;
+        fechaSolucion = LocalDateTime.now();
         estadoSolicitud = EstadoSolicitud.SOLUCIONADA;
 
         return true;
@@ -193,6 +197,10 @@ public class SolicitudAsistencia {
 
     public int getPuntajePrioridad() {
         return puntajePrioridad;
+    }
+    
+    public LocalDateTime getFechaSolucion() {
+        return fechaSolucion;
     }
 
     public void setCliente(Cliente cliente) {
