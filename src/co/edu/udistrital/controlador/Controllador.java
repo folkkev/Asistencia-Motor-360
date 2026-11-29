@@ -1,0 +1,245 @@
+
+package co.edu.udistrital.controlador;
+
+import co.edu.udistrital.modelo.*;
+import co.edu.udistrital.modelo.Cliente.*;
+import co.edu.udistrital.modelo.SolicitudAsistencia.*;
+import co.edu.udistrital.modelo.Tecnico.*;
+import co.edu.udistrital.modelo.UnidadMovil.*;
+import co.edu.udistrital.modelo.estructuras.*;
+
+public class Controllador {
+
+    private ListaEnlazada<Cliente> clientes;
+    private ListaEnlazada<Tecnico> tecnicos;
+    private ListaEnlazada<SolicitudAsistencia> solicitudes;
+    private ListaEnlazada<UnidadMovil> unidades;
+
+    private Cola<SolicitudAsistencia> ordinaria;
+    private Cola<SolicitudAsistencia> prioritaria;
+    private Cola<SolicitudAsistencia> critica;
+
+    private int siguienteIdSolicitud;
+
+    public Controllador() {
+        clientes = new ListaEnlazada<>();
+        tecnicos = new ListaEnlazada<>();
+        solicitudes = new ListaEnlazada<>();
+        unidades = new ListaEnlazada<>();
+
+        ordinaria = new Cola<>();
+        prioritaria = new Cola<>();
+        critica = new Cola<>();
+
+        siguienteIdSolicitud = 1;
+    }
+
+    public Cliente registrarCliente(int cc, String nombre, TipoCliente tipoCliente, int telefono) {
+        if (cc <= 0 || existeCliente(cc)) {
+            return null;
+        }
+
+        try {
+            Cliente nuevo = new Cliente(cc, nombre, tipoCliente, telefono);
+            clientes.agregar(nuevo);
+            return nuevo;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public Tecnico registrarTecnico(String idTecnico, String nombre, Especialidad especialidad, String situacionActual,  String sectorPatrullaje,  EstadoVigente estadoVigente) {
+        if (idTecnico == null || idTecnico.isBlank()
+                || existeTecnico(idTecnico)) {
+            return null;
+        }
+
+        try {
+            Tecnico nuevo = new Tecnico( idTecnico, nombre, especialidad, situacionActual, sectorPatrullaje, estadoVigente);
+            tecnicos.agregar(nuevo);
+            return nuevo;
+
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public UnidadMovil registrarUnidadMovil(CategoriaUnidad categoria,  EstadoOperativo estadoOperativo, String zonaOperacion) {
+        if (categoria == null || estadoOperativo == null || zonaOperacion == null || zonaOperacion.isBlank()) {
+            return null;
+        }
+
+        UnidadMovil nueva = new UnidadMovil( categoria, estadoOperativo, zonaOperacion);
+        unidades.agregar(nueva);
+        return nueva;
+    }
+
+    public SolicitudAsistencia crearSolicitud(Cliente cliente, String ubicacion,  CongestionVial congestionVial, NivelRiesgo nivelRiesgo, GravedadAveria gravedadAveria) {
+        if (cliente == null || !clientes.contiene(cliente)) {
+            return null;
+        }
+
+        try {
+            SolicitudAsistencia solicitud = new SolicitudAsistencia( siguienteIdSolicitud, cliente, ubicacion, congestionVial, nivelRiesgo, gravedadAveria );
+            siguienteIdSolicitud++;
+            solicitudes.agregar(solicitud);
+            encolarPorPrioridad(solicitud);
+            return solicitud;
+
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public boolean asignarSolicitud(SolicitudAsistencia solicitud, UnidadMovil unidad, Tecnico tecnico) {
+        if (solicitud == null || unidad == null || tecnico == null || !solicitudes.contiene(solicitud) || !unidades.contiene(unidad) || !tecnicos.contiene(tecnico)) {
+            return false;
+        }
+
+        if (solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
+            return false;
+        }
+
+        if (!solicitud.asignarRecursos(unidad, tecnico)) {
+            return false;
+        }
+
+        if (!solicitud.marcarAtendida()) {
+            return false;
+        }
+
+        retirarDeColas(solicitud);
+        return true;
+    }
+
+    public boolean solucionarSolicitud(SolicitudAsistencia solicitud) {
+        if (solicitud == null || !solicitudes.contiene(solicitud)) {
+            return false;
+        }
+
+        if (!solicitud.marcarSolucionada()) {
+            return false;
+        }
+
+        retirarDeColas(solicitud);
+        return true;
+    }
+
+    public boolean actualizarPrioridad(SolicitudAsistencia solicitud) {
+        if (solicitud == null || !solicitudes.contiene(solicitud) || solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
+            return false;
+        }
+        solicitud.recalcularTriage();
+        retirarDeColas(solicitud);
+        encolarPorPrioridad(solicitud);
+
+        return true;
+    }
+
+    private void encolarPorPrioridad(SolicitudAsistencia solicitud) {
+        if (solicitud == null || solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
+            return;
+        }
+
+        NivelPrioridad prioridad = solicitud.getNivelPrioridad();
+        if (prioridad == NivelPrioridad.CRITICA) {
+            critica.encolar(solicitud);
+        } else if (prioridad == NivelPrioridad.PRIORITARIA) {
+            prioritaria.encolar(solicitud);
+        } else {
+            ordinaria.encolar(solicitud);
+        }
+    }
+    
+    public SolicitudAsistencia obtenerSiguienteSolicitud() {
+        if (!critica.estaVacia()) {
+            return critica.verFrente();
+        }
+
+        if (!prioritaria.estaVacia()) {
+            return prioritaria.verFrente();
+        }
+
+        if (!ordinaria.estaVacia()) {
+            return ordinaria.verFrente();
+        }
+
+        return null;
+    }
+
+    private void retirarDeColas(SolicitudAsistencia solicitud) {
+        retirarDeCola(ordinaria, solicitud);
+        retirarDeCola(prioritaria, solicitud);
+        retirarDeCola(critica, solicitud);
+    }
+
+    private void retirarDeCola(Cola<SolicitudAsistencia> cola, SolicitudAsistencia solicitud) {
+        Cola<SolicitudAsistencia> auxiliar = new Cola<>();
+
+        while (!cola.estaVacia()) {
+            SolicitudAsistencia actual = cola.desencolar();
+
+            if (actual != solicitud) {
+                auxiliar.encolar(actual);
+            }
+        }
+
+        while (!auxiliar.estaVacia()) {
+            cola.encolar(auxiliar.desencolar());
+        }
+    }
+
+    private boolean existeCliente(int cc) {
+        Nodo<Cliente> actual = clientes.getCabeza();
+
+        while (actual != null) {
+            if (actual.getDato().getCc() == cc) {
+                return true;
+            }
+            actual = actual.getSiguiente();
+        }
+
+        return false;
+    }
+
+    private boolean existeTecnico(String idTecnico) {
+        Nodo<Tecnico> actual = tecnicos.getCabeza();
+
+        while (actual != null) {
+            if (actual.getDato().getIdTecnico().equals(idTecnico)) {
+                return true;
+            }
+            actual = actual.getSiguiente();
+        }
+
+        return false;
+    }
+
+    public ListaEnlazada<Cliente> getClientes() {
+        return clientes;
+    }
+
+    public ListaEnlazada<Tecnico> getTecnicos() {
+        return tecnicos;
+    }
+
+    public ListaEnlazada<SolicitudAsistencia> getSolicitudes() {
+        return solicitudes;
+    }
+
+    public ListaEnlazada<UnidadMovil> getUnidades() {
+        return unidades;
+    }
+
+    public Cola<SolicitudAsistencia> getOrdinaria() {
+        return ordinaria;
+    }
+
+    public Cola<SolicitudAsistencia> getPrioritaria() {
+        return prioritaria;
+    }
+
+    public Cola<SolicitudAsistencia> getCritica() {
+        return critica;
+    }
+}
