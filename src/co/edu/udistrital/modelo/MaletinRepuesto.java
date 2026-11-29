@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 public class MaletinRepuesto {
 
     private int codigoMaletin;
-    private TipoMaletin tipoMaletin;
     private UnidadMovil unidad;
     private Tecnico tecnico;
     private Auditoria auditoria;
@@ -18,20 +17,14 @@ public class MaletinRepuesto {
         DESCARTADO
     }
 
-    public enum TipoMaletin {
-        FRENOS,
-        LLANTAS,
-        BATERIAS,
-        ORDINARIO
-    }
 
-    public MaletinRepuesto(int codigoMaletin, TipoMaletin tipoMaletin, UnidadMovil unidad,
+
+    public MaletinRepuesto(int codigoMaletin, UnidadMovil unidad,
                            Tecnico tecnico, Auditoria auditoria, int idSolicitud) {
-        if (codigoMaletin <= 0 || tipoMaletin == null || unidad == null || tecnico == null || auditoria == null) {
+        if (codigoMaletin <= 0 || unidad == null || tecnico == null || auditoria == null) {
             throw new IllegalArgumentException("Datos del maletín de repuesto inválidos");
         }
         this.codigoMaletin = codigoMaletin;
-        this.tipoMaletin = tipoMaletin;
         this.unidad = unidad;
         this.tecnico = tecnico;
         this.auditoria = auditoria;

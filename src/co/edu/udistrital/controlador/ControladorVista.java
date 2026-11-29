@@ -19,7 +19,6 @@ import co.edu.udistrital.modelo.estructuras.Nodo;
 import co.edu.udistrital.modelo.estructuras.*;
 import co.edu.udistrital.modelo.*;
 import co.edu.udistrital.modelo.MaletinRepuesto.Auditoria;
-import co.edu.udistrital.modelo.MaletinRepuesto.TipoMaletin;;
 
 public class ControladorVista {
 
@@ -488,15 +487,6 @@ public class ControladorVista {
 	    }
 	}
 	
-	public String[] obtenerTiposMaletin() {
-        MaletinRepuesto.TipoMaletin[] valores = MaletinRepuesto.TipoMaletin.values();
-        String[] resultado = new String[valores.length];
-        for (int i = 0; i < valores.length; i++) {
-            resultado[i] = valores[i].name();
-        }
-        return resultado;
-    }
-
     public String[] obtenerEstadosAuditoriaMaletin() {
         return new String[]{
             MaletinRepuesto.Auditoria.REVISADO.name(),
@@ -504,21 +494,15 @@ public class ControladorVista {
         };
     }
 
-    public boolean solucionarSolicitudDesdeVista(String idSolicitud, String tipoMaletin) {
+    public boolean solucionarSolicitudDesdeVista(String idSolicitud) {
         try {
-            SolicitudAsistencia solicitud = controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
-            if (solicitud == null || tipoMaletin == null) {
-                return false;
-            }
-            return controladorModelo.solucionarSolicitud(
-                solicitud,
-                MaletinRepuesto.TipoMaletin.valueOf(tipoMaletin)
-            );
-        } catch (Exception e) {
+            SolicitudAsistencia solicitud =
+                    controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
+            return controladorModelo.solucionarSolicitud(solicitud);
+        } catch (NumberFormatException e) {
             return false;
         }
     }
-
     public boolean auditarSiguienteMaletinDesdeVista(String estadoAuditoria) {
         try {
             if (estadoAuditoria == null) {
@@ -536,17 +520,16 @@ public class ControladorVista {
     public String[][] obtenerDatosMaletinesEnAuditoria() {
         Pila<MaletinRepuesto> original = controladorModelo.getPilaAuditoriaMaletines();
         Pila<MaletinRepuesto> auxiliar = new Pila<>();
-        String[][] datos = new String[original.getTamanio()][6];
+        String[][] datos = new String[original.getTamanio()][5];
 
         int i = 0;
         while (!original.estaVacia()) {
             MaletinRepuesto maletin = original.pop();
             datos[i][0] = String.valueOf(maletin.getCodigoMaletin());
             datos[i][1] = String.valueOf(maletin.getIdSolicitud());
-            datos[i][2] = maletin.getTipoMaletin().name();
-            datos[i][3] = maletin.getUnidad().getCategoria().name();
-            datos[i][4] = maletin.getTecnico().getNombre();
-            datos[i][5] = maletin.getAuditoria().name();
+            datos[i][2] = maletin.getUnidad().getCategoria().name();
+            datos[i][3] = maletin.getTecnico().getNombre();
+            datos[i][4] = maletin.getAuditoria().name();
             i++;
             auxiliar.push(maletin);
         }

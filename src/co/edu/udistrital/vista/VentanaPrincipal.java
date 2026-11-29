@@ -741,9 +741,6 @@ public class VentanaPrincipal extends JFrame {
         asignar.addActionListener(e -> asignarSolicitud());
         JButton siguiente = crearBotonSecundario("Asignar siguiente por prioridad");
         siguiente.addActionListener(e -> asignarSiguiente());
-        JButton solucionar = crearBotonSecundario("Marcar como solucionada");
-        solucionar.addActionListener(e -> solucionarSolicitud());
-        formulario.add(solucionar);
 
         formulario.add(asignar);
         formulario.add(siguiente);
@@ -780,6 +777,13 @@ public class VentanaPrincipal extends JFrame {
         	panelAtendidas.setBackground(colorFondo);
         	panelAtendidas.add(new JLabel("Solicitudes atendidas - listas para solucionar"), BorderLayout.NORTH);
         	panelAtendidas.add(crearScroll(tablaAtendidas), BorderLayout.CENTER);
+        	JButton finalizar = crearBotonSecundario("Finalizar servicio");
+        	finalizar.addActionListener(e -> solucionarSolicitud());
+
+        	JPanel accionesAtendidas = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        	accionesAtendidas.setBackground(colorFondo);
+        	accionesAtendidas.add(finalizar);
+        	panelAtendidas.add(accionesAtendidas, BorderLayout.SOUTH);
 
         	tablas.add(panelPendientes);
         	tablas.add(panelAtendidas);
@@ -832,7 +836,7 @@ public class VentanaPrincipal extends JFrame {
 
         comboEstadoAuditoria = new JComboBox<>(controladorVista.obtenerEstadosAuditoriaMaletin());
         JPanel formulario = crearFormulario(
-            new String[]{"Dictamen de auditoría para el tope de la pila"},
+            new String[]{"Estado del maletin"},
             new java.awt.Component[]{comboEstadoAuditoria}
         );
 
@@ -841,13 +845,22 @@ public class VentanaPrincipal extends JFrame {
         formulario.add(auditarTope);
 
         tablaAuditoriaMaletines = crearTabla(
-            new String[]{"Código", "ID Solicitud", "Tipo maletín", "Unidad móvil", "Técnico", "Estado"}
+            new String[]{"Código", "ID Solicitud", "Unidad móvil", "Técnico", "Estado"}
         );
 
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
         centro.add(formulario, BorderLayout.NORTH);
-        centro.add(crearScroll(tablaAuditoriaMaletines), BorderLayout.CENTER);
+        JLabel tituloTabla = new JLabel("Maletines por auditar");
+        tituloTabla.setFont(bodyFont(Font.BOLD, 14f));
+        tituloTabla.setForeground(colorAcento);
+
+        JPanel panelTabla = new JPanel(new BorderLayout(5, 5));
+        panelTabla.setBackground(colorFondo);
+        panelTabla.add(tituloTabla, BorderLayout.NORTH);
+        panelTabla.add(crearScroll(tablaAuditoriaMaletines), BorderLayout.CENTER);
+
+        centro.add(panelTabla, BorderLayout.CENTER);
 
         panel.add(centro, BorderLayout.CENTER);
         return panel;
@@ -881,23 +894,17 @@ public class VentanaPrincipal extends JFrame {
         fila = tablaAtendidas.convertRowIndexToModel(fila);
         String id = tablaAtendidas.getValueAt(fila, 0).toString();
 
-        String[] tiposMaletin = controladorVista.obtenerTiposMaletin();
-        Object seleccion = JOptionPane.showInputDialog(
-            this,
-            "Selecciona el maletín de repuesto utilizado para enviarlo a auditoría:",
-            "Cerrar atención - Solicitud " + id,
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            tiposMaletin,
-            tiposMaletin[0]
-        );
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Finalizar el servicio de la solicitud " + id + "?\n"
+                + "El maletín utilizado pasará a auditoría.",
+                "Finalizar servicio", JOptionPane.YES_NO_OPTION);
 
-        if (seleccion == null) {
+        if (respuesta != JOptionPane.YES_OPTION) {
             return;
         }
 
-        boolean resultado = controladorVista.solucionarSolicitudDesdeVista(id, seleccion.toString());
-        mostrarResultado(resultado, "Solicitud solucionada y maletín enviado a auditoría.");
+        boolean resultado = controladorVista.solucionarSolicitudDesdeVista(id);
+        mostrarResultado(resultado, "Servicio finalizado y maletín enviado a auditoría.");
         if (resultado) {
             actualizarDespuesDeAsignacion();
             actualizarAuditoriaMaletines();

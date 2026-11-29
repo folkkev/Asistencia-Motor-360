@@ -122,8 +122,8 @@ public class ControlladorModelo {
         return true;
     }
 
-    public boolean solucionarSolicitud(SolicitudAsistencia solicitud, MaletinRepuesto.TipoMaletin tipoMaletin) {
-        if (solicitud == null || !solicitudes.contiene(solicitud) || tipoMaletin == null) {
+    public boolean solucionarSolicitud(SolicitudAsistencia solicitud) {
+        if (solicitud == null || !solicitudes.contiene(solicitud)) {
             return false;
         }
 
@@ -142,7 +142,6 @@ public class ControlladorModelo {
 
         MaletinRepuesto maletin = new MaletinRepuesto(
             siguienteCodigoMaletin++,
-            tipoMaletin,
             unidad,
             tecnico,
             MaletinRepuesto.Auditoria.EN_AUDITORIA,
@@ -519,4 +518,6 @@ public class ControlladorModelo {
     public Cola<SolicitudAsistencia> getCritica() {
         return critica;
     }
+    
+    
 }
