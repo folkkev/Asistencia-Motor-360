@@ -196,6 +196,10 @@ public class ControlladorModelo {
             return false;
         }
 
+        if (solicitud.getNivelPrioridad() == NivelPrioridad.ORDINARIA && ordinaria.verFrente() != solicitud) {
+            return false;
+        }
+
         Integer codigoMaletin = maletinesDisponibles.peek();
         if (codigoMaletin == null || !solicitud.asignarRecursos(unidad, tecnico, codigoMaletin)) {
             return false;

@@ -26,8 +26,7 @@ public class ControladorVista {
 
     public boolean registrarClienteDesdeVista(String cc, String nombre, String tipo, String telefono) {
         try {
-            controladorModelo.registrarCliente( Integer.parseInt(cc), nombre, Cliente.TipoCliente.valueOf(tipo), Integer.parseInt(telefono));
-            return true;
+            return controladorModelo.registrarCliente( Integer.parseInt(cc), nombre, Cliente.TipoCliente.valueOf(tipo), Integer.parseInt(telefono)) != null;
         } catch (Exception e) {
             return false;
         }
@@ -79,8 +78,7 @@ public class ControladorVista {
     public boolean registrarTecnicoDesdeVista(String id, String nombre, String especialidad, String situacion, String sector, String estado) {
 
         try {
-            controladorModelo.registrarTecnico( id, nombre, Tecnico.Especialidad.valueOf(especialidad), situacion, sector, Tecnico.EstadoVigente.valueOf(estado));
-            return true;
+            return controladorModelo.registrarTecnico( id, nombre, Tecnico.Especialidad.valueOf(especialidad), situacion, sector, Tecnico.EstadoVigente.valueOf(estado)) != null;
         } catch (Exception e) {
             return false;
         }
@@ -154,8 +152,7 @@ public class ControladorVista {
 
     public boolean registrarUnidadDesdeVista(String categoria, String estado, String zona) {
         try {
-            controladorModelo.registrarUnidadMovil( UnidadMovil.CategoriaUnidad.valueOf(categoria), UnidadMovil.EstadoOperativo.valueOf(estado), zona);
-            return true;
+            return controladorModelo.registrarUnidadMovil( UnidadMovil.CategoriaUnidad.valueOf(categoria), UnidadMovil.EstadoOperativo.valueOf(estado), zona) != null;
         } catch (Exception e) {
             return false;
         }
@@ -249,10 +246,8 @@ public class ControladorVista {
                 return false;
             }
 
-            controladorModelo.crearSolicitud(cliente, ubicacion, SolicitudAsistencia.CongestionVial.valueOf(congestion), 
-            		SolicitudAsistencia.NivelRiesgo.valueOf(riesgo), SolicitudAsistencia.GravedadAveria.valueOf(gravedad));
-
-            return true;
+            return controladorModelo.crearSolicitud(cliente, ubicacion, SolicitudAsistencia.CongestionVial.valueOf(congestion), 
+            		SolicitudAsistencia.NivelRiesgo.valueOf(riesgo), SolicitudAsistencia.GravedadAveria.valueOf(gravedad)) != null;
         } catch (Exception e) {
             return false;
         }
@@ -637,7 +632,6 @@ public class ControladorVista {
         return datos;
     }
 
-<<<<<<< Updated upstream
 
     public boolean deshacerUltimaAccionDesdeVista() {
         return controladorModelo.deshacerUltimaAccion();
@@ -660,6 +654,4 @@ public class ControladorVista {
         return ReporteCSV.exportar(archivo, controladorModelo.getSolicitudes(), LocalDate.now());
     }
 
-=======
->>>>>>> Stashed changes
 }
