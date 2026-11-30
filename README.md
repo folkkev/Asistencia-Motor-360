@@ -217,13 +217,14 @@ El proyecto utiliza estructuras de datos propias construidas mediante nodos enla
 
 ## EJECUCIÓN DEL PROYECTO
 
-1. Descargar o clonar el repositorio.
-2. Abrir Eclipse IDE 2026-06 (4.40.0).
-3. Seleccionar **File → Import → Existing Projects into Workspace**.
-4. Seleccionar la carpeta del proyecto `ASISTENCIA-MOTOR-360`.
-5. Verificar que el proyecto esté configurado con JDK 25.
-6. Localizar la clase principal `Main.java`.
-7. Ejecutar el proyecto mediante **Run As → Java Application**.
+1. Descargar el archivo comprimido.
+2. Descomprimir el archivo.
+3. Abrir Eclipse IDE 2026-06 (4.40.0).
+4. Seleccionar **File → Import → Existing Projects into Workspace**.
+5. Seleccionar la carpeta del proyecto `ASISTENCIA-MOTOR-360`.
+6. Verificar que el proyecto esté configurado con JDK 25.
+7. Localizar la clase principal `Main.java`.
+8. Ejecutar el proyecto mediante **Run As → Java Application**.
 
 Al iniciar la aplicación, se presenta la ventana principal desde la cual se puede acceder a los módulos de gestión y operación.
 
