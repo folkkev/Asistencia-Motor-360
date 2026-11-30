@@ -6,7 +6,7 @@ public class Cliente {
     private int cc;
     private String nombre;
     private TipoCliente tipoCliente;
-    private int telefono;
+    private long telefono;
 
     public enum TipoCliente {
         PARTICULAR(1),
@@ -24,7 +24,7 @@ public class Cliente {
         }
     }
 
-    public Cliente(int cc, String nombre, TipoCliente tipoCliente, int telefono) {
+    public Cliente(int cc, String nombre, TipoCliente tipoCliente, long telefono) {
         if (cc <= 0 || nombre == null || nombre.isBlank() || tipoCliente == null || telefono <= 0) {
             throw new IllegalArgumentException("Datos del cliente inválidos");
         }
@@ -68,11 +68,11 @@ public class Cliente {
         this.tipoCliente = tipoCliente;
     }
 
-    public int getTelefono() {
+    public long getTelefono() {
         return telefono;
     }
 
-    public void setTelefono(int telefono) {
+    public void setTelefono(long telefono) {
         if (telefono <= 0) {
             throw new IllegalArgumentException("El teléfono debe ser válido");
         }

@@ -10,6 +10,7 @@ public class Tecnico {
     private String sectorPatrullaje;
     private EstadoVigente estadoVigente;
     private boolean disponible;
+    private boolean enServicio;
 
     public enum Especialidad {
         MECANICA_GENERAL,
@@ -92,11 +93,7 @@ public class Tecnico {
         if (estadoVigente != null) {
             this.estadoVigente = estadoVigente;
 
-            if (estadoVigente == EstadoVigente.INACTIVO) {
-                this.disponible = false;
-            } else {
-                this.disponible = true;
-            }
+            this.disponible = (estadoVigente == EstadoVigente.ACTIVO) && !enServicio;
         }
     }
 
@@ -110,10 +107,12 @@ public class Tecnico {
         }
 
         this.disponible = false;
+        this.enServicio = true;
         return true;
     }
 
     public void liberar() {
+        this.enServicio = false;
         if (estadoVigente == EstadoVigente.ACTIVO) {
             this.disponible = true;
         }

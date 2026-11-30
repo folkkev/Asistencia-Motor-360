@@ -104,7 +104,7 @@ public class ControlladorModelo {
 	}
 
 
-    public Cliente registrarCliente(int cc, String nombre, TipoCliente tipoCliente, int telefono) {
+    public Cliente registrarCliente(int cc, String nombre, TipoCliente tipoCliente, long telefono) {
         if (cc <= 0 || existeCliente(cc)) {
             return null;
         }
@@ -196,7 +196,8 @@ public class ControlladorModelo {
             return false;
         }
 
-        if (solicitud.getNivelPrioridad() == NivelPrioridad.ORDINARIA && ordinaria.verFrente() != solicitud) {
+        // Reglas 10 y 11: solo se atiende la que le toca según prioridad y orden de llegada
+        if (solicitud != obtenerSiguienteSolicitud()) {
             return false;
         }
 

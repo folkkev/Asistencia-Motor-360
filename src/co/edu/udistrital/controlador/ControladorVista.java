@@ -26,7 +26,7 @@ public class ControladorVista {
 
     public boolean registrarClienteDesdeVista(String cc, String nombre, String tipo, String telefono) {
         try {
-            return controladorModelo.registrarCliente( Integer.parseInt(cc), nombre, Cliente.TipoCliente.valueOf(tipo), Integer.parseInt(telefono)) != null;
+            return controladorModelo.registrarCliente( Integer.parseInt(cc), nombre, Cliente.TipoCliente.valueOf(tipo), Long.parseLong(telefono)) != null;
         } catch (Exception e) {
             return false;
         }
