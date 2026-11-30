@@ -10,6 +10,8 @@ public class MaletinRepuesto {
     private Auditoria auditoria;
     private int idSolicitud;
     private LocalDateTime fechaRegistro;
+    private final String categoriaRegistrada;
+    private final String nombreTecnicoRegistrado;
 
     public enum Auditoria {
         EN_AUDITORIA,
@@ -30,6 +32,8 @@ public class MaletinRepuesto {
         this.auditoria = auditoria;
         this.idSolicitud = idSolicitud;
         this.fechaRegistro = LocalDateTime.now();
+        this.categoriaRegistrada = unidad.getCategoria().name();
+        this.nombreTecnicoRegistrado = tecnico.getNombre();
     }
 
     public int getCodigoMaletin() {
@@ -71,6 +75,14 @@ public class MaletinRepuesto {
         if (auditoria != null) {
             this.auditoria = auditoria;
         }
+    }
+
+    public String getCategoriaRegistrada() {
+        return categoriaRegistrada;
+    }
+
+    public String getNombreTecnicoRegistrado() {
+        return nombreTecnicoRegistrado;
     }
 
     public int getIdSolicitud() {

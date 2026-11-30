@@ -21,6 +21,7 @@ public class ControlladorModelo {
     
     private Pila<MaletinRepuesto> pilaAuditoriaMaletines;
     private int siguienteCodigoMaletin;
+    private final Pila<Integer> maletinesDisponibles = new Pila<>();
     private final Pila<Repuesto> pilaRepuestos = new Pila<>();
     private int siguienteCodigoRepuesto = 1;
     private final Pila<Deshacer> pilaUndo = new Pila<>();
@@ -89,6 +90,10 @@ public class ControlladorModelo {
 	            CongestionVial.MEDIA, NivelRiesgo.MEDIO,
 	            GravedadAveria.LEVE);
 	
+	    registrarMaletin();
+	    registrarMaletin();
+	    registrarMaletin();
+
 	    prepararRepuesto("Batería");
 	    prepararRepuesto("Llanta");
 	    prepararRepuesto("Filtro de aceite");
@@ -191,7 +196,8 @@ public class ControlladorModelo {
             return false;
         }
 
-        if (!solicitud.asignarRecursos(unidad, tecnico, siguienteCodigoMaletin)) {
+        Integer codigoMaletin = maletinesDisponibles.peek();
+        if (codigoMaletin == null || !solicitud.asignarRecursos(unidad, tecnico, codigoMaletin)) {
             return false;
         }
 
@@ -199,12 +205,13 @@ public class ControlladorModelo {
             return false;
         }
 
-        siguienteCodigoMaletin++;
+        maletinesDisponibles.pop();
         retirarDeColas(solicitud);
         registrarAccion("Asignar solicitud " + solicitud.getIdSolicitud(), () -> {
             if (!solicitud.revertirAsignacion()) {
                 return false;
             }
+            maletinesDisponibles.push(codigoMaletin);
             reconstruirColas();
             return true;
         });
@@ -253,16 +260,49 @@ public class ControlladorModelo {
         MaletinRepuesto tope = pilaAuditoriaMaletines.pop();
         tope.setAuditoria(estadoFinal);
         maletinesAuditados.agregar(tope);
+        boolean reutilizable = estadoFinal == MaletinRepuesto.Auditoria.REVISADO;
+        int codigoMaletin = tope.getCodigoMaletin();
+        if (reutilizable) {
+            maletinesDisponibles.push(codigoMaletin);
+        }
 
-        registrarAccion("Auditar maletín " + tope.getCodigoMaletin(), () -> {
+        registrarAccion("Auditar maletín " + codigoMaletin, () -> {
+            if (reutilizable && (maletinesDisponibles.estaVacia()
+                    || maletinesDisponibles.peek() != codigoMaletin)) {
+                return false;
+            }
             if (!maletinesAuditados.eliminarElemento(tope)) {
                 return false;
+            }
+            if (reutilizable) {
+                maletinesDisponibles.pop();
             }
             tope.setAuditoria(MaletinRepuesto.Auditoria.EN_AUDITORIA);
             pilaAuditoriaMaletines.push(tope);
             return true;
         });
         return tope;
+    }
+
+    public int registrarMaletin() {
+        int codigo = siguienteCodigoMaletin++;
+        maletinesDisponibles.push(codigo);
+        registrarAccion("Registrar maletín " + codigo, () -> {
+            if (maletinesDisponibles.estaVacia() || maletinesDisponibles.peek() != codigo) {
+                return false;
+            }
+            maletinesDisponibles.pop();
+            return true;
+        });
+        return codigo;
+    }
+
+    public boolean hayMaletinesDisponibles() {
+        return !maletinesDisponibles.estaVacia();
+    }
+
+    public Pila<Integer> getMaletinesDisponibles() {
+        return maletinesDisponibles;
     }
 
     public ListaEnlazada<MaletinRepuesto> getMaletinesAuditados() {

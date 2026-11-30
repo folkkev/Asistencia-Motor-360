@@ -1,4 +1,3 @@
-
 package co.edu.udistrital.controlador;
 
 import java.time.LocalDate;
@@ -516,8 +515,8 @@ public class ControladorVista {
             MaletinRepuesto maletin = original.pop();
             datos[i][0] = String.valueOf(maletin.getCodigoMaletin());
             datos[i][1] = String.valueOf(maletin.getIdSolicitud());
-            datos[i][2] = maletin.getUnidad().getCategoria().name();
-            datos[i][3] = maletin.getTecnico().getNombre();
+            datos[i][2] = maletin.getCategoriaRegistrada();
+            datos[i][3] = maletin.getNombreTecnicoRegistrado();
             datos[i][4] = maletin.getAuditoria().name();
             i++;
             auxiliar.push(maletin);
@@ -542,8 +541,8 @@ public class ControladorVista {
 
             datos[i][0] = String.valueOf(maletin.getCodigoMaletin());
             datos[i][1] = String.valueOf(maletin.getIdSolicitud());
-            datos[i][2] = maletin.getUnidad().getCategoria().name();
-            datos[i][3] = maletin.getTecnico().getNombre();
+            datos[i][2] = maletin.getCategoriaRegistrada();
+            datos[i][3] = maletin.getNombreTecnicoRegistrado();
             datos[i][4] = maletin.getAuditoria().name();
 
             i++;
@@ -553,6 +552,64 @@ public class ControladorVista {
         return datos;
     }
     
+    public int registrarMaletinDesdeVista() {
+        return controladorModelo.registrarMaletin();
+    }
+
+    public boolean hayMaletinesDisponibles() {
+        return controladorModelo.hayMaletinesDisponibles();
+    }
+
+    public String[][] obtenerDatosMaletinesDisponibles() {
+        Pila<Integer> original = controladorModelo.getMaletinesDisponibles();
+        Pila<Integer> auxiliar = new Pila<>();
+        String[][] datos = new String[original.getTamanio()][2];
+        int i = 0;
+        while (!original.estaVacia()) {
+            Integer codigo = original.pop();
+            datos[i][0] = String.valueOf(codigo);
+            datos[i][1] = "DISPONIBLE";
+            i++;
+            auxiliar.push(codigo);
+        }
+        while (!auxiliar.estaVacia()) {
+            original.push(auxiliar.pop());
+        }
+        return datos;
+    }
+
+    public String[][] obtenerDatosRepuestosDespachados() {
+        ListaEnlazada<SolicitudAsistencia> lista = controladorModelo.getSolicitudes();
+        Nodo<SolicitudAsistencia> actual = lista.getCabeza();
+        int cantidad = 0;
+        while (actual != null) {
+            SolicitudAsistencia solicitud = actual.getDato();
+            if (solicitud.getEstadoSolicitud() == SolicitudAsistencia.EstadoSolicitud.SOLUCIONADA
+                    && solicitud.getRepuestoDespachado() != null && solicitud.getMaletinAsignado() != null) {
+                cantidad++;
+            }
+            actual = actual.getSiguiente();
+        }
+        String[][] datos = new String[cantidad][4];
+        actual = lista.getCabeza();
+        int i = 0;
+        while (actual != null) {
+            SolicitudAsistencia solicitud = actual.getDato();
+            Repuesto repuesto = solicitud.getRepuestoDespachado();
+            MaletinRepuesto maletin = solicitud.getMaletinAsignado();
+            if (solicitud.getEstadoSolicitud() == SolicitudAsistencia.EstadoSolicitud.SOLUCIONADA
+                    && repuesto != null && maletin != null) {
+                datos[i][0] = String.valueOf(repuesto.getCodigo());
+                datos[i][1] = repuesto.getNombre();
+                datos[i][2] = String.valueOf(solicitud.getIdSolicitud());
+                datos[i][3] = String.valueOf(maletin.getCodigoMaletin());
+                i++;
+            }
+            actual = actual.getSiguiente();
+        }
+        return datos;
+    }
+
     public boolean prepararRepuestoDesdeVista(String nombre) {
         return controladorModelo.prepararRepuesto(nombre);
     }

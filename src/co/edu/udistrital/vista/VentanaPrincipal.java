@@ -76,9 +76,11 @@ public class VentanaPrincipal extends JFrame {
     private JComboBox<String> comboTecnico;
     
     private JTable tablaRepuestos;
+    private JTable tablaRepuestosDespachados;
     private JTextField campoRepuesto;
     
     private JTable tablaMaletinesAuditados;
+    private JTable tablaMaletinesDisponibles;
 
     public VentanaPrincipal(ControladorVista controladorVista) {
     	this.controladorVista = controladorVista;
@@ -820,6 +822,10 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void asignarSolicitud() {
+        if (!controladorVista.hayMaletinesDisponibles()) {
+            mostrarMensaje("No hay maletines disponibles. Registra uno o audita un maletín pendiente como REVISADO.");
+            return;
+        }
         if (comboSolicitud.getSelectedItem() == null|| comboUnidad.getSelectedItem() == null|| comboTecnico.getSelectedItem() == null) {
             mostrarMensaje("No hay suficientes recursos o solicitudes disponibles.");
             return;
@@ -837,6 +843,10 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void asignarSiguiente() {
+        if (!controladorVista.hayMaletinesDisponibles()) {
+            mostrarMensaje("No hay maletines disponibles. Registra uno o audita un maletín pendiente como REVISADO.");
+            return;
+        }
         if (comboUnidad.getSelectedItem() == null || comboTecnico.getSelectedItem() == null) {
             mostrarMensaje("No hay unidades o técnicos disponibles.");
             return;
@@ -865,6 +875,13 @@ public class VentanaPrincipal extends JFrame {
         JButton auditarTope = crearBotonPrincipal("Auditar siguiente");
         auditarTope.addActionListener(e -> auditarSiguienteMaletin());
         formulario.add(auditarTope);
+        JButton registrarMaletin = crearBotonSecundario("Registrar maletín");
+        registrarMaletin.addActionListener(e -> registrarMaletin());
+        formulario.add(registrarMaletin);
+
+        tablaMaletinesDisponibles = crearTabla(new String[]{"Código", "Estado"});
+        tablaMaletinesDisponibles.getColumnModel().getColumn(1)
+                .setCellRenderer(crearRenderizadorEtiqueta());
 
         tablaAuditoriaMaletines = crearTabla(
                 new String[]{"Código", "ID Solicitud", "Unidad móvil", "Técnico", "Estado"});
@@ -876,10 +893,11 @@ public class VentanaPrincipal extends JFrame {
         tablaMaletinesAuditados.getColumnModel().getColumn(4)
                 .setCellRenderer(crearRenderizadorEtiqueta());
 
-        JPanel tablas = new JPanel(new GridLayout(2, 1, 0, 10));
+        JPanel tablas = new JPanel(new GridLayout(3, 1, 0, 10));
         tablas.setBackground(colorFondo);
+        tablas.add(crearSeccionTabla("Maletines disponibles", tablaMaletinesDisponibles));
         tablas.add(crearSeccionTabla("Maletines por auditar", tablaAuditoriaMaletines));
-        tablas.add(crearSeccionTabla("Maletines auditados", tablaMaletinesAuditados));
+        tablas.add(crearSeccionTabla("Maletines auditados (historial)", tablaMaletinesAuditados));
 
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
@@ -936,7 +954,17 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
+    private void registrarMaletin() {
+        int codigo = controladorVista.registrarMaletinDesdeVista();
+        actualizarAuditoriaMaletines();
+        mostrarMensaje("Maletín " + codigo + " registrado y disponible.");
+    }
+
     private void actualizarAuditoriaMaletines() {
+        if (tablaMaletinesDisponibles != null) {
+            cargarTabla(tablaMaletinesDisponibles,
+                    controladorVista.obtenerDatosMaletinesDisponibles());
+        }
         if (tablaAuditoriaMaletines != null) {
             cargarTabla(tablaAuditoriaMaletines,
                     controladorVista.obtenerDatosMaletinesEnAuditoria());
@@ -1261,6 +1289,7 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void actualizarDespuesDeAsignacion() {
+        actualizarAuditoriaMaletines();
         actualizarSolicitudes();
         actualizarDatosAsignaciones();
         actualizarTecnicos();
@@ -1290,11 +1319,17 @@ public class VentanaPrincipal extends JFrame {
         formulario.add(preparar);
 
         tablaRepuestos = crearTabla(new String[]{"Código", "Repuesto"});
+        tablaRepuestosDespachados = crearTabla(new String[]{"Código", "Repuesto", "ID Solicitud", "Maletín"});
+
+        JPanel tablas = new JPanel(new GridLayout(2, 1, 0, 10));
+        tablas.setBackground(colorFondo);
+        tablas.add(crearSeccionTabla("Repuestos preparados", tablaRepuestos));
+        tablas.add(crearSeccionTabla("Repuestos despachados", tablaRepuestosDespachados));
 
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
         centro.add(formulario, BorderLayout.NORTH);
-        centro.add(crearScroll(tablaRepuestos), BorderLayout.CENTER);
+        centro.add(tablas, BorderLayout.CENTER);
 
         panel.add(centro, BorderLayout.CENTER);
         return panel;
@@ -1313,6 +1348,9 @@ public class VentanaPrincipal extends JFrame {
     private void actualizarRepuestos() {
         if (tablaRepuestos != null) {
             cargarTabla(tablaRepuestos, controladorVista.obtenerDatosRepuestos());
+        }
+        if (tablaRepuestosDespachados != null) {
+            cargarTabla(tablaRepuestosDespachados, controladorVista.obtenerDatosRepuestosDespachados());
         }
     }
     
