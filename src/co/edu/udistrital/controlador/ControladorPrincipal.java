@@ -11,6 +11,7 @@ public class ControladorPrincipal {
 
     public ControladorPrincipal() {
         controlador = new ControlladorModelo();
+        controlador.cargarDatosPrueba();
         controladorVista = new ControladorVista(controlador);
         ventana = new VentanaPrincipal(controladorVista);
         ventana.setVisible(true);

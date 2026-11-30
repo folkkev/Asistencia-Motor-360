@@ -14,7 +14,8 @@ public class MaletinRepuesto {
     public enum Auditoria {
         EN_AUDITORIA,
         REVISADO,
-        DESCARTADO
+        DESCARTADO,
+        EN_SERVICIO
     }
 
 

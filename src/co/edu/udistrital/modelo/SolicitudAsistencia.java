@@ -10,6 +10,8 @@ public class SolicitudAsistencia {
     private String ubicacion;
     private UnidadMovil unidadAsignada;
     private Tecnico tecnicoAsignado;
+    private MaletinRepuesto maletinAsignado;
+    private Repuesto repuestoDespachado;
     private EstadoSolicitud estadoSolicitud;
     private CongestionVial congestionVial;
     private NivelRiesgo nivelRiesgo;
@@ -106,8 +108,8 @@ public class SolicitudAsistencia {
         }
     }
 
-    public boolean asignarRecursos(UnidadMovil unidad, Tecnico tecnico) {
-        if (estadoSolicitud != EstadoSolicitud.PENDIENTE || unidad == null || tecnico == null || unidadAsignada != null || tecnicoAsignado != null) {
+    public boolean asignarRecursos(UnidadMovil unidad, Tecnico tecnico, int codigoMaletin) {
+        if (estadoSolicitud != EstadoSolicitud.PENDIENTE || unidad == null || tecnico == null || unidadAsignada != null || tecnicoAsignado != null || maletinAsignado != null || codigoMaletin <= 0) {
             return false;
         }
 
@@ -126,12 +128,15 @@ public class SolicitudAsistencia {
 
         unidadAsignada = unidad;
         tecnicoAsignado = tecnico;
+        maletinAsignado = new MaletinRepuesto(codigoMaletin, unidad, tecnico,
+                MaletinRepuesto.Auditoria.EN_SERVICIO, idSolicitud);
 
         return true;
     }
 
     public boolean marcarAtendida() {
-        if (estadoSolicitud != EstadoSolicitud.PENDIENTE || unidadAsignada == null || tecnicoAsignado == null) {
+        if (estadoSolicitud != EstadoSolicitud.PENDIENTE || unidadAsignada == null || tecnicoAsignado == null
+                || maletinAsignado == null) {
             return false;
         }
 
@@ -139,14 +144,18 @@ public class SolicitudAsistencia {
         return true;
     }
 
-    public boolean marcarSolucionada() {
-        if (estadoSolicitud != EstadoSolicitud.ATENDIDA || unidadAsignada == null || tecnicoAsignado == null) {
+    public boolean marcarSolucionada(Repuesto repuesto) {
+        if (estadoSolicitud != EstadoSolicitud.ATENDIDA || unidadAsignada == null || tecnicoAsignado == null
+                || maletinAsignado == null || maletinAsignado.getAuditoria() != MaletinRepuesto.Auditoria.EN_SERVICIO
+                || repuesto == null || repuestoDespachado != null) {
             return false;
         }
 
         unidadAsignada.liberar();
         tecnicoAsignado.liberar();
 
+        repuestoDespachado = repuesto;
+        maletinAsignado.setAuditoria(MaletinRepuesto.Auditoria.EN_AUDITORIA);
         fechaSolucion = LocalDateTime.now();
         estadoSolicitud = EstadoSolicitud.SOLUCIONADA;
 
@@ -171,6 +180,14 @@ public class SolicitudAsistencia {
 
     public Tecnico getTecnicoAsignado() {
         return tecnicoAsignado;
+    }
+
+    public MaletinRepuesto getMaletinAsignado() {
+        return maletinAsignado;
+    }
+
+    public Repuesto getRepuestoDespachado() {
+        return repuestoDespachado;
     }
 
     public EstadoSolicitud getEstadoSolicitud() {
@@ -253,12 +270,15 @@ public class SolicitudAsistencia {
         tecnicoAsignado.liberar();
         unidadAsignada = null;
         tecnicoAsignado = null;
+        maletinAsignado = null;
         estadoSolicitud = EstadoSolicitud.PENDIENTE;
         return true;
     }
 
     public boolean revertirSolucion() {
         if (estadoSolicitud != EstadoSolicitud.SOLUCIONADA || unidadAsignada == null || tecnicoAsignado == null
+                || maletinAsignado == null || repuestoDespachado == null
+                || maletinAsignado.getAuditoria() != MaletinRepuesto.Auditoria.EN_AUDITORIA
                 || !unidadAsignada.puedeAsignarse() || !tecnicoAsignado.isDisponible()) {
             return false;
         }
@@ -269,6 +289,8 @@ public class SolicitudAsistencia {
             tecnicoAsignado.liberar();
             return false;
         }
+        repuestoDespachado = null;
+        maletinAsignado.setAuditoria(MaletinRepuesto.Auditoria.EN_SERVICIO);
         fechaSolucion = null;
         estadoSolicitud = EstadoSolicitud.ATENDIDA;
         return true;

@@ -43,6 +43,61 @@ public class ControlladorModelo {
 
         siguienteIdSolicitud = 1;
     }
+    
+    
+
+	public void cargarDatosPrueba() {
+	
+	    Cliente cliente1 = registrarCliente(
+	            1001001, "Ana Pérez",
+	            TipoCliente.PARTICULAR, 6010001);
+	
+	    Cliente cliente2 = registrarCliente(
+	            1001002, "Carlos López",
+	            TipoCliente.FLOTA, 6010002);
+	
+	    Cliente cliente3 = registrarCliente(
+	            1001003, "María Gómez",
+	            TipoCliente.ASEGURADORA, 6010003);
+	
+	    registrarTecnico("TEC001", "Andrés Torres",
+	            Especialidad.MECANICA_GENERAL,
+	            "Disponible", "Norte", EstadoVigente.ACTIVO);
+	
+	    registrarTecnico("TEC002", "Laura García",
+	            Especialidad.NEUMATICOS_Y_FRENOS,
+	            "Disponible", "Sur", EstadoVigente.ACTIVO);
+	
+	    registrarUnidadMovil(CategoriaUnidad.GRUA,
+	            EstadoOperativo.LISTA_PARA_DESPACHO, "Norte");
+	
+	    registrarUnidadMovil(CategoriaUnidad.VEHICULO_UTILITARIO,
+	            EstadoOperativo.LISTA_PARA_DESPACHO, "Sur");
+	
+	    registrarUnidadMovil(CategoriaUnidad.COCHE_LIGERO,
+	            EstadoOperativo.MANTENIMIENTO, "Centro");
+	
+	    crearSolicitud(cliente1, "Suba",
+	            CongestionVial.BAJA, NivelRiesgo.BAJO,
+	            GravedadAveria.LEVE);
+	
+	    crearSolicitud(cliente2, "Autopista Norte",
+	            CongestionVial.ALTA, NivelRiesgo.ALTO,
+	            GravedadAveria.GRAVE);
+	
+	    crearSolicitud(cliente3, "Kennedy",
+	            CongestionVial.MEDIA, NivelRiesgo.MEDIO,
+	            GravedadAveria.LEVE);
+	
+	    prepararRepuesto("Batería");
+	    prepararRepuesto("Llanta");
+	    prepararRepuesto("Filtro de aceite");
+	    
+	    while (!pilaUndo.estaVacia()) {
+	        pilaUndo.pop();
+	    }
+	}
+
 
     public Cliente registrarCliente(int cc, String nombre, TipoCliente tipoCliente, int telefono) {
         if (cc <= 0 || existeCliente(cc)) {
@@ -136,7 +191,7 @@ public class ControlladorModelo {
             return false;
         }
 
-        if (!solicitud.asignarRecursos(unidad, tecnico)) {
+        if (!solicitud.asignarRecursos(unidad, tecnico, siguienteCodigoMaletin)) {
             return false;
         }
 
@@ -144,6 +199,7 @@ public class ControlladorModelo {
             return false;
         }
 
+        siguienteCodigoMaletin++;
         retirarDeColas(solicitud);
         registrarAccion("Asignar solicitud " + solicitud.getIdSolicitud(), () -> {
             if (!solicitud.revertirAsignacion()) {
@@ -167,11 +223,13 @@ public class ControlladorModelo {
         UnidadMovil unidad = solicitud.getUnidadAsignada();
         Tecnico tecnico = solicitud.getTecnicoAsignado();
 
-        if (!solicitud.marcarSolucionada()) {
+        MaletinRepuesto maletin = solicitud.getMaletinAsignado();
+        Repuesto repuesto = pilaRepuestos.peek();
+        if (maletin == null || repuesto == null || !solicitud.marcarSolucionada(repuesto)) {
             return false;
         }
 
-        MaletinRepuesto maletin = new MaletinRepuesto( siguienteCodigoMaletin++, unidad, tecnico, MaletinRepuesto.Auditoria.EN_AUDITORIA, solicitud.getIdSolicitud());
+        pilaRepuestos.pop();
         pilaAuditoriaMaletines.push(maletin);
         registrarAccion("Finalizar solicitud " + solicitud.getIdSolicitud(), () -> {
             if (pilaAuditoriaMaletines.peek() != maletin || !unidades.contiene(unidad)
@@ -179,6 +237,7 @@ public class ControlladorModelo {
                 return false;
             }
             pilaAuditoriaMaletines.pop();
+            pilaRepuestos.push(repuesto);
             return true;
         });
 
@@ -187,7 +246,7 @@ public class ControlladorModelo {
     }
 
     public MaletinRepuesto auditarSiguienteMaletin(MaletinRepuesto.Auditoria estadoFinal) {
-        if (pilaAuditoriaMaletines.estaVacia() || estadoFinal == null || estadoFinal == MaletinRepuesto.Auditoria.EN_AUDITORIA) {
+        if (pilaAuditoriaMaletines.estaVacia() || (estadoFinal != MaletinRepuesto.Auditoria.REVISADO && estadoFinal != MaletinRepuesto.Auditoria.DESCARTADO)) {
             return null;
         }
 
@@ -538,17 +597,8 @@ public class ControlladorModelo {
         return true;
     }
 
-    public boolean despacharRepuesto() {
-        if (pilaRepuestos.estaVacia()) {
-            return false;
-        }
-        Repuesto despachado = pilaRepuestos.pop();
-
-        registrarAccion("Despachar repuesto " + despachado.getNombre(), () -> {
-            pilaRepuestos.push(despachado);
-            return true;
-        });
-        return true;
+    public boolean hayRepuestosDisponibles() {
+        return !pilaRepuestos.estaVacia();
     }
 
     public Pila<Repuesto> getPilaRepuestos() {

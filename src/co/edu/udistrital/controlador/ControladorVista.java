@@ -308,7 +308,7 @@ public class ControladorVista {
     
     public String[][] obtenerSolicitudesAtendidas() {
         ListaEnlazada<SolicitudAsistencia> lista =controladorModelo.obtenerSolicitudesAtendidas();
-        String[][] datos = new String[lista.getTamanio()][5];
+        String[][] datos = new String[lista.getTamanio()][6];
 
         Nodo<SolicitudAsistencia> actual = lista.getCabeza();
 
@@ -322,6 +322,7 @@ public class ControladorVista {
             datos[i][2] = solicitud.getUbicacion();
             datos[i][3] = solicitud.getNivelPrioridad().name();
             datos[i][4] = solicitud.getEstadoSolicitud().name();
+            datos[i][5] = String.valueOf(solicitud.getMaletinAsignado().getCodigoMaletin());
 
             i++;
             actual = actual.getSiguiente();
@@ -343,8 +344,7 @@ public class ControladorVista {
                 return false;
             }
 
-            controladorModelo.asignarSolicitud(solicitud, unidad, tecnico);
-            return true;
+            return controladorModelo.asignarSolicitud(solicitud, unidad, tecnico);
 
         } catch (Exception e) {
             return false;
@@ -361,8 +361,7 @@ public class ControladorVista {
             if (unidad == null || tecnico == null) {
                 return false;
             }
-            controladorModelo.asignarSiguienteSolicitud(unidad, tecnico);
-            return true;
+            return controladorModelo.asignarSiguienteSolicitud(unidad, tecnico);
 
         } catch (Exception e) {
             return false;
@@ -557,8 +556,8 @@ public class ControladorVista {
         return controladorModelo.prepararRepuesto(nombre);
     }
 
-    public boolean despacharRepuestoDesdeVista() {
-        return controladorModelo.despacharRepuesto();
+    public boolean hayRepuestosDisponibles() {
+        return controladorModelo.hayRepuestosDisponibles();
     }
 
     public String[][] obtenerDatosRepuestos() {
