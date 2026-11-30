@@ -196,7 +196,6 @@ public class ControlladorModelo {
             return false;
         }
 
-        // Reglas 10 y 11: solo se atiende la que le toca según prioridad y orden de llegada
         if (solicitud != obtenerSiguienteSolicitud()) {
             return false;
         }
@@ -556,7 +555,7 @@ public class ControlladorModelo {
 	public boolean eliminarTecnico(String idTecnico) {
 	    Tecnico tecnico = buscarTecnicoPorId(idTecnico);
 
-	    if (tecnico == null) {
+	    if (tecnico == null || tecnico.isEnServicio()) {
 	        return false;
 	    }
 

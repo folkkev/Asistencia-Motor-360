@@ -101,6 +101,10 @@ public class Tecnico {
         return disponible && estadoVigente == EstadoVigente.ACTIVO;
     }
 
+    public boolean isEnServicio() {
+        return enServicio;
+    }
+
     public boolean ocupar() {
         if (!isDisponible()) {
             return false;
