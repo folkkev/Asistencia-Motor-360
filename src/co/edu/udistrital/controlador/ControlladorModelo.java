@@ -52,6 +52,7 @@ public class ControlladorModelo {
         try {
             Cliente nuevo = new Cliente(cc, nombre, tipoCliente, telefono);
             clientes.agregar(nuevo);
+            registrarAccion("Registrar cliente " + cc, () -> clientes.eliminarElemento(nuevo));
             return nuevo;
         } catch (IllegalArgumentException e) {
             return null;
@@ -67,6 +68,7 @@ public class ControlladorModelo {
         try {
             Tecnico nuevo = new Tecnico( idTecnico, nombre, especialidad, situacionActual, sectorPatrullaje, estadoVigente);
             tecnicos.agregar(nuevo);
+            registrarAccion("Registrar técnico " + idTecnico, () -> tecnicos.eliminarElemento(nuevo));
             return nuevo;
 
         } catch (IllegalArgumentException e) {
@@ -81,6 +83,7 @@ public class ControlladorModelo {
 
         UnidadMovil nueva = new UnidadMovil( categoria, estadoOperativo, zonaOperacion);
         unidades.agregar(nueva);
+        registrarAccion("Registrar unidad " + nueva.getUuid(), () -> unidades.eliminarElemento(nueva));
         return nueva;
     }
 
@@ -94,6 +97,13 @@ public class ControlladorModelo {
             siguienteIdSolicitud++;
             solicitudes.agregar(solicitud);
             encolarPorPrioridad(solicitud);
+            registrarAccion("Crear solicitud " + solicitud.getIdSolicitud(), () -> {
+                if (!solicitudes.eliminarElemento(solicitud)) {
+                    return false;
+                }
+                retirarDeColas(solicitud);
+                return true;
+            });
             return solicitud;
 
         } catch (IllegalArgumentException e) {
@@ -135,6 +145,13 @@ public class ControlladorModelo {
         }
 
         retirarDeColas(solicitud);
+        registrarAccion("Asignar solicitud " + solicitud.getIdSolicitud(), () -> {
+            if (!solicitud.revertirAsignacion()) {
+                return false;
+            }
+            reconstruirColas();
+            return true;
+        });
         return true;
     }
 
@@ -156,6 +173,14 @@ public class ControlladorModelo {
 
         MaletinRepuesto maletin = new MaletinRepuesto( siguienteCodigoMaletin++, unidad, tecnico, MaletinRepuesto.Auditoria.EN_AUDITORIA, solicitud.getIdSolicitud());
         pilaAuditoriaMaletines.push(maletin);
+        registrarAccion("Finalizar solicitud " + solicitud.getIdSolicitud(), () -> {
+            if (pilaAuditoriaMaletines.peek() != maletin || !unidades.contiene(unidad)
+                    || !tecnicos.contiene(tecnico) || !solicitud.revertirSolucion()) {
+                return false;
+            }
+            pilaAuditoriaMaletines.pop();
+            return true;
+        });
 
         retirarDeColas(solicitud);
         return true;
@@ -421,7 +446,7 @@ public class ControlladorModelo {
 	        actual = actual.getSiguiente();
 	    }
 	
-	    return clientes.eliminarElemento(cliente);
+	    return eliminarConDeshacer(clientes, cliente, "Eliminar cliente " + cc);
 	}
 	
 	public boolean eliminarTecnico(String idTecnico) {
@@ -432,11 +457,11 @@ public class ControlladorModelo {
 	    }
 
 	    if (tecnico.isDisponible()) {
-	        return tecnicos.eliminarElemento(tecnico);
+	        return eliminarConDeshacer(tecnicos, tecnico, "Eliminar técnico " + idTecnico);
 	    }
 
 	    if (tecnico.getEstadoVigente() == Tecnico.EstadoVigente.INACTIVO) {
-	        return tecnicos.eliminarElemento(tecnico);
+	        return eliminarConDeshacer(tecnicos, tecnico, "Eliminar técnico " + idTecnico);
 	    }
 
 	    return false;
@@ -448,7 +473,7 @@ public class ControlladorModelo {
 	        return false;
 	    }
 	
-	    return unidades.eliminarElemento(unidad);
+	    return eliminarConDeshacer(unidades, unidad, "Eliminar unidad " + uuid);
 	}
 	
 	public boolean eliminarSolicitud(int idSolicitud) {
@@ -459,7 +484,7 @@ public class ControlladorModelo {
 	
 	    retirarDeColas(solicitud);
 	
-	    return solicitudes.eliminarElemento(solicitud);
+	    return eliminarConDeshacer(solicitudes, solicitud, "Eliminar solicitud " + idSolicitud);
 	}
     public boolean actualizarPrioridad(SolicitudAsistencia solicitud, CongestionVial congestion,
             NivelRiesgo riesgo, GravedadAveria gravedad) {
@@ -467,10 +492,20 @@ public class ControlladorModelo {
         		|| solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
             return false;
         }
+        CongestionVial congestionAnterior = solicitud.getCongestionVial();
+        NivelRiesgo riesgoAnterior = solicitud.getNivelRiesgo();
+        GravedadAveria gravedadAnterior = solicitud.getGravedadAveria();
         solicitud.setCongestionVial(congestion);
         solicitud.setNivelRiesgo(riesgo);
         solicitud.setGravedadAveria(gravedad);
         reconstruirColas();
+        registrarAccion("Actualizar prioridad de solicitud " + solicitud.getIdSolicitud(), () -> {
+            solicitud.setCongestionVial(congestionAnterior);
+            solicitud.setNivelRiesgo(riesgoAnterior);
+            solicitud.setGravedadAveria(gravedadAnterior);
+            reconstruirColas();
+            return true;
+        });
         return true;
     }
 
@@ -558,4 +593,67 @@ public class ControlladorModelo {
         return pilaAuditoriaMaletines;
     }
     
+
+    public boolean deshacerUltimaAccion() {
+        Deshacer ultima = pilaUndo.peek();
+        if (ultima == null || !ultima.deshacer()) {
+            return false;
+        }
+        pilaUndo.pop();
+        return true;
+    }
+
+    public String[] obtenerHistorialDeshacer() {
+        String[] historial = new String[pilaUndo.getTamanio()];
+        Pila<Deshacer> auxiliar = new Pila<>();
+        int i = 0;
+        while (!pilaUndo.estaVacia()) {
+            Deshacer accion = pilaUndo.pop();
+            historial[i++] = accion.getDescripcion();
+            auxiliar.push(accion);
+        }
+        while (!auxiliar.estaVacia()) {
+            pilaUndo.push(auxiliar.pop());
+        }
+        return historial;
+    }
+
+    private <T> boolean eliminarConDeshacer(ListaEnlazada<T> lista, T dato, String descripcion) {
+        int posicion = 0;
+        Nodo<T> actual = lista.getCabeza();
+        while (actual != null && actual.getDato() != dato) {
+            posicion++;
+            actual = actual.getSiguiente();
+        }
+        if (actual == null || !lista.eliminarElemento(dato)) {
+            return false;
+        }
+        final int posicionOriginal = posicion;
+        registrarAccion(descripcion, () -> {
+            if (!lista.insertarEn(posicionOriginal, dato)) {
+                return false;
+            }
+            if (dato instanceof SolicitudAsistencia) {
+                reconstruirColas();
+            }
+            return true;
+        });
+        return true;
+    }
+
+    public boolean actualizarEstadoUnidad(UnidadMovil unidad, EstadoOperativo nuevoEstado) {
+        if (unidad == null || nuevoEstado == null || !unidades.contiene(unidad)) {
+            return false;
+        }
+        EstadoOperativo anterior = unidad.getEstadoOperativo();
+        if (!unidad.cambiarEstadoOperativo(nuevoEstado)) {
+            return false;
+        }
+        if (anterior != nuevoEstado) {
+            registrarAccion("Cambiar estado de unidad " + unidad.getUuid(),
+                    () -> unidad.cambiarEstadoOperativo(anterior));
+        }
+        return true;
+    }
+
 }

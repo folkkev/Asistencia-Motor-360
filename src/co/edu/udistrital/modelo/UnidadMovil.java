@@ -105,4 +105,14 @@ public class UnidadMovil {
         }
         this.zona = zona;
     }
+
+    public boolean cambiarEstadoOperativo(EstadoOperativo nuevoEstado) {
+        if (nuevoEstado == null || nivelDisponibilidad == NivelDisponibilidad.ASIGNADA) {
+            return false;
+        }
+        estadoOperativo = nuevoEstado;
+        nivelDisponibilidad = determinarDisponibilidad(nuevoEstado);
+        return true;
+    }
+
 }
