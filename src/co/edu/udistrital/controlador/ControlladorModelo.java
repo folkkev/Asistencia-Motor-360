@@ -49,46 +49,20 @@ public class ControlladorModelo {
 
 	public void cargarDatosPrueba() {
 	
-	    Cliente cliente1 = registrarCliente(
-	            1001001, "Ana Pérez",
-	            TipoCliente.PARTICULAR, 6010001);
+	    Cliente cliente1 = registrarCliente(1001001, "Ana Pérez", TipoCliente.PARTICULAR, 6010001);
+	    Cliente cliente2 = registrarCliente( 1001002, "Carlos López",TipoCliente.FLOTA, 6010002);
+	    Cliente cliente3 = registrarCliente( 1001003, "María Gómez", TipoCliente.ASEGURADORA, 6010003);
 	
-	    Cliente cliente2 = registrarCliente(
-	            1001002, "Carlos López",
-	            TipoCliente.FLOTA, 6010002);
+	    registrarTecnico("TEC001", "Andrés Torres", Especialidad.MECANICA_GENERAL, "Disponible", "Norte", EstadoVigente.ACTIVO);
+	    registrarTecnico("TEC002", "Laura García", Especialidad.NEUMATICOS_Y_FRENOS,"Disponible", "Sur", EstadoVigente.ACTIVO);
+	   
+	    registrarUnidadMovil(CategoriaUnidad.GRUA, EstadoOperativo.LISTA_PARA_DESPACHO, "Norte");
+	    registrarUnidadMovil(CategoriaUnidad.VEHICULO_UTILITARIO, EstadoOperativo.LISTA_PARA_DESPACHO, "Sur");
+	    registrarUnidadMovil(CategoriaUnidad.COCHE_LIGERO, EstadoOperativo.MANTENIMIENTO, "Centro");
 	
-	    Cliente cliente3 = registrarCliente(
-	            1001003, "María Gómez",
-	            TipoCliente.ASEGURADORA, 6010003);
-	
-	    registrarTecnico("TEC001", "Andrés Torres",
-	            Especialidad.MECANICA_GENERAL,
-	            "Disponible", "Norte", EstadoVigente.ACTIVO);
-	
-	    registrarTecnico("TEC002", "Laura García",
-	            Especialidad.NEUMATICOS_Y_FRENOS,
-	            "Disponible", "Sur", EstadoVigente.ACTIVO);
-	
-	    registrarUnidadMovil(CategoriaUnidad.GRUA,
-	            EstadoOperativo.LISTA_PARA_DESPACHO, "Norte");
-	
-	    registrarUnidadMovil(CategoriaUnidad.VEHICULO_UTILITARIO,
-	            EstadoOperativo.LISTA_PARA_DESPACHO, "Sur");
-	
-	    registrarUnidadMovil(CategoriaUnidad.COCHE_LIGERO,
-	            EstadoOperativo.MANTENIMIENTO, "Centro");
-	
-	    crearSolicitud(cliente1, "Suba",
-	            CongestionVial.BAJA, NivelRiesgo.BAJO,
-	            GravedadAveria.LEVE);
-	
-	    crearSolicitud(cliente2, "Autopista Norte",
-	            CongestionVial.ALTA, NivelRiesgo.ALTO,
-	            GravedadAveria.GRAVE);
-	
-	    crearSolicitud(cliente3, "Kennedy",
-	            CongestionVial.MEDIA, NivelRiesgo.MEDIO,
-	            GravedadAveria.LEVE);
+	    crearSolicitud(cliente1, "Suba", CongestionVial.BAJA, NivelRiesgo.BAJO, GravedadAveria.LEVE);
+	    crearSolicitud(cliente2, "Autopista Norte", CongestionVial.ALTA, NivelRiesgo.ALTO, GravedadAveria.GRAVE);
+	    crearSolicitud(cliente3, "Kennedy", CongestionVial.MEDIA, NivelRiesgo.MEDIO, GravedadAveria.LEVE);
 	
 	    registrarMaletin();
 	    registrarMaletin();
@@ -120,8 +94,7 @@ public class ControlladorModelo {
     }
 
     public Tecnico registrarTecnico(String idTecnico, String nombre, Especialidad especialidad, String situacionActual,  String sectorPatrullaje,  EstadoVigente estadoVigente) {
-        if (idTecnico == null || idTecnico.isBlank()
-                || existeTecnico(idTecnico)) {
+        if (idTecnico == null || idTecnico.isBlank() || existeTecnico(idTecnico)) {
             return null;
         }
 
@@ -187,16 +160,12 @@ public class ControlladorModelo {
     }
 
     public boolean asignarSolicitud(SolicitudAsistencia solicitud, UnidadMovil unidad, Tecnico tecnico) {
-        if (solicitud == null || unidad == null || tecnico == null|| !solicitudes.contiene(solicitud)
-        		|| !unidades.contiene(unidad) || !tecnicos.contiene(tecnico)) {
+
+        if (solicitud == null || unidad == null || tecnico == null || !solicitudes.contiene(solicitud) || !unidades.contiene(unidad)
+        		|| !tecnicos.contiene(tecnico)) {
             return false;
         }
-
         if (solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
-            return false;
-        }
-
-        if (solicitud != obtenerSiguienteSolicitud()) {
             return false;
         }
 
@@ -204,24 +173,28 @@ public class ControlladorModelo {
         if (codigoMaletin == null || !solicitud.asignarRecursos(unidad, tecnico, codigoMaletin)) {
             return false;
         }
-
         if (!solicitud.marcarAtendida()) {
+            solicitud.revertirAsignacion();
             return false;
         }
 
         maletinesDisponibles.pop();
         retirarDeColas(solicitud);
+
         registrarAccion("Asignar solicitud " + solicitud.getIdSolicitud(), () -> {
             if (!solicitud.revertirAsignacion()) {
                 return false;
             }
+
             maletinesDisponibles.push(codigoMaletin);
             reconstruirColas();
+
             return true;
         });
+
         return true;
     }
-
+    
     public boolean solucionarSolicitud(SolicitudAsistencia solicitud) {
         if (solicitud == null || !solicitudes.contiene(solicitud)) {
             return false;
@@ -271,8 +244,7 @@ public class ControlladorModelo {
         }
 
         registrarAccion("Auditar maletín " + codigoMaletin, () -> {
-            if (reutilizable && (maletinesDisponibles.estaVacia()
-                    || maletinesDisponibles.peek() != codigoMaletin)) {
+            if (reutilizable && (maletinesDisponibles.estaVacia() || maletinesDisponibles.peek() != codigoMaletin)) {
                 return false;
             }
             if (!maletinesAuditados.eliminarElemento(tope)) {
@@ -652,8 +624,6 @@ public class ControlladorModelo {
     private void registrarAccion(String descripcion, Deshacer.Reversion reversion) {
         pilaUndo.push(new Deshacer(descripcion, reversion));
     }
-    
-
 
     public ListaEnlazada<Cliente> getClientes() {
         return clientes;
@@ -687,7 +657,6 @@ public class ControlladorModelo {
         return pilaAuditoriaMaletines;
     }
     
-
     public boolean deshacerUltimaAccion() {
         Deshacer ultima = pilaUndo.peek();
         if (ultima == null || !ultima.deshacer()) {

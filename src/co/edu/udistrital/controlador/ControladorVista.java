@@ -233,13 +233,7 @@ public class ControladorVista {
         return resultado;
     }
 
-    public boolean crearSolicitudDesdeVista(
-            String ccCliente,
-            String ubicacion,
-            String congestion,
-            String riesgo,
-            String gravedad) {
-
+    public boolean crearSolicitudDesdeVista(String ccCliente,  String ubicacion, String congestion,  String riesgo, String gravedad) {
         try {
             Cliente cliente = controladorModelo.buscarClientePorCC(Integer.parseInt(ccCliente));
             if (cliente == null) {
@@ -326,11 +320,7 @@ public class ControladorVista {
         return datos;
     }
 
-    public boolean asignarSolicitudDesdeVista(
-            String idSolicitud,
-            String uuidUnidad,
-            String idTecnico) {
-
+    public boolean asignarSolicitudDesdeVista( String idSolicitud, String uuidUnidad, String idTecnico) {
         try {
             SolicitudAsistencia solicitud =controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
             UnidadMovil unidad = controladorModelo.buscarUnidadPorUUID(uuidUnidad);
@@ -346,9 +336,7 @@ public class ControladorVista {
         }
     }
 
-    public boolean asignarSiguienteSolicitudDesdeVista(
-            String uuidUnidad,
-            String idTecnico) {
+    public boolean asignarSiguienteSolicitudDesdeVista( String uuidUnidad,String idTecnico) {
 
         try {
             UnidadMovil unidad =controladorModelo.buscarUnidadPorUUID(uuidUnidad);
@@ -579,8 +567,8 @@ public class ControladorVista {
         int cantidad = 0;
         while (actual != null) {
             SolicitudAsistencia solicitud = actual.getDato();
-            if (solicitud.getEstadoSolicitud() == SolicitudAsistencia.EstadoSolicitud.SOLUCIONADA
-                    && solicitud.getRepuestoDespachado() != null && solicitud.getMaletinAsignado() != null) {
+            if (solicitud.getEstadoSolicitud() == SolicitudAsistencia.EstadoSolicitud.SOLUCIONADA && solicitud.getRepuestoDespachado() != null 
+            		&& solicitud.getMaletinAsignado() != null) {
                 cantidad++;
             }
             actual = actual.getSiguiente();

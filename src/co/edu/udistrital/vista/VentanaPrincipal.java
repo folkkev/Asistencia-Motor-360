@@ -1477,7 +1477,7 @@ public class VentanaPrincipal extends JFrame {
         String uuid = tablaUnidades.getValueAt(fila, 0).toString();
         String actual = tablaUnidades.getValueAt(fila, 2).toString();
         Object estado = JOptionPane.showInputDialog(this, "Nuevo estado operativo:", "Cambiar estado",
-                JOptionPane.QUESTION_MESSAGE, null, controladorVista.obtenerEstadosOperativos(), actual);
+        		JOptionPane.QUESTION_MESSAGE, null, controladorVista.obtenerEstadosOperativos(), actual);
         if (estado != null) {
             boolean resultado = controladorVista.actualizarEstadoUnidadDesdeVista(uuid, estado.toString());
             if (resultado) {
@@ -1501,13 +1501,12 @@ public class VentanaPrincipal extends JFrame {
             archivo = new java.io.File(archivo.getAbsolutePath() + ".csv");
         }
         if (archivo.exists() && JOptionPane.showConfirmDialog(this, "¿Reemplazar el archivo existente?",
-                "Confirmar reemplazo", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+        		"Confirmar reemplazo", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
         try {
             int cantidad = controladorVista.exportarCSV(archivo);
-            mostrarMensaje("Reporte exportado correctamente. Incidencias: " + cantidad
-                    + "\nArchivo: " + archivo.getAbsolutePath());
+            mostrarMensaje("Reporte exportado correctamente. Incidencias: " + cantidad + "\nArchivo: " + archivo.getAbsolutePath());
         } catch (java.io.IOException e) {
             mostrarMensaje("No se pudo exportar el reporte: " + e.getMessage());
         }
