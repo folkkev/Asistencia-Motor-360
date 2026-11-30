@@ -782,7 +782,8 @@ public class VentanaPrincipal extends JFrame {
         	        "Cédula cliente",
         	        "Ubicación",
         	        "Prioridad",
-        	        "Estado"
+        	        "Estado",
+        	        "Maletín"
         	    }
         	);
 
@@ -864,6 +865,11 @@ public class VentanaPrincipal extends JFrame {
         JButton auditarTope = crearBotonPrincipal("Auditar siguiente");
         auditarTope.addActionListener(e -> auditarSiguienteMaletin());
         formulario.add(auditarTope);
+
+        tablaAuditoriaMaletines = crearTabla(
+                new String[]{"Código", "ID Solicitud", "Unidad móvil", "Técnico", "Estado"});
+        tablaAuditoriaMaletines.getColumnModel().getColumn(4)
+                .setCellRenderer(crearRenderizadorEtiqueta());
 
         tablaMaletinesAuditados = crearTabla(
                 new String[]{"Código", "ID Solicitud", "Unidad móvil", "Técnico", "Estado"});
@@ -949,11 +955,16 @@ public class VentanaPrincipal extends JFrame {
         }
 
         fila = tablaAtendidas.convertRowIndexToModel(fila);
-        String id = tablaAtendidas.getValueAt(fila, 0).toString();
+        String id = tablaAtendidas.getModel().getValueAt(fila, 0).toString();
+
+        if (!controladorVista.hayRepuestosDisponibles()) {
+            mostrarMensaje("No hay repuestos preparados. Prepara uno antes de finalizar el servicio.");
+            return;
+        }
 
         int respuesta = JOptionPane.showConfirmDialog(this,
                 "¿Finalizar el servicio de la solicitud " + id + "?\n"
-                + "El maletín utilizado pasará a auditoría.",
+                + "El maletín utilizado pasará a auditoría y se despachará el último repuesto preparado.",
                 "Finalizar servicio", JOptionPane.YES_NO_OPTION);
 
         if (respuesta != JOptionPane.YES_OPTION) {
@@ -961,10 +972,11 @@ public class VentanaPrincipal extends JFrame {
         }
 
         boolean resultado = controladorVista.solucionarSolicitudDesdeVista(id);
-        mostrarResultado(resultado, "Servicio finalizado y maletín enviado a auditoría.");
+        mostrarResultado(resultado, "Servicio finalizado, maletín enviado a auditoría y repuesto despachado.");
         if (resultado) {
             actualizarDespuesDeAsignacion();
             actualizarAuditoriaMaletines();
+            actualizarRepuestos();
             actualizarReportes();
         }
     }
@@ -1275,10 +1287,7 @@ public class VentanaPrincipal extends JFrame {
 
         JButton preparar = crearBotonPrincipal("Preparar repuesto");
         preparar.addActionListener(e -> prepararRepuesto());
-        JButton despachar = crearBotonSecundario("Despachar siguiente");
-        despachar.addActionListener(e -> despacharRepuesto());
         formulario.add(preparar);
-        formulario.add(despachar);
 
         tablaRepuestos = crearTabla(new String[]{"Código", "Repuesto"});
 
@@ -1297,14 +1306,6 @@ public class VentanaPrincipal extends JFrame {
         mostrarResultado(resultado, "Repuesto preparado.");
         if (resultado) {
             limpiarCampos(campoRepuesto);
-            actualizarRepuestos();
-        }
-    }
-
-    private void despacharRepuesto() {
-        boolean resultado = controladorVista.despacharRepuestoDesdeVista();
-        mostrarResultado(resultado, "Se despachó el último repuesto preparado.");
-        if (resultado) {
             actualizarRepuestos();
         }
     }
