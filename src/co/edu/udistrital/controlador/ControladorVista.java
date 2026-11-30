@@ -581,4 +581,26 @@ public class ControladorVista {
         return datos;
     }
 
+
+    public boolean deshacerUltimaAccionDesdeVista() {
+        return controladorModelo.deshacerUltimaAccion();
+    }
+
+    public String[] obtenerHistorialDeshacer() {
+        return controladorModelo.obtenerHistorialDeshacer();
+    }
+
+    public boolean actualizarEstadoUnidadDesdeVista(String uuid, String estado) {
+        try {
+            UnidadMovil unidad = controladorModelo.buscarUnidadPorUUID(uuid);
+            return controladorModelo.actualizarEstadoUnidad(unidad, UnidadMovil.EstadoOperativo.valueOf(estado));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    public int exportarCSV(java.io.File archivo) throws java.io.IOException {
+        return ReporteCSV.exportar(archivo, controladorModelo.getSolicitudes(), LocalDate.now());
+    }
+
 }

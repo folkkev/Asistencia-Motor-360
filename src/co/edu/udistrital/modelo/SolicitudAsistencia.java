@@ -244,4 +244,34 @@ public class SolicitudAsistencia {
         this.gravedadAveria = gravedadAveria;
         recalcularTriage();
     }
+
+    public boolean revertirAsignacion() {
+        if (estadoSolicitud != EstadoSolicitud.ATENDIDA || unidadAsignada == null || tecnicoAsignado == null) {
+            return false;
+        }
+        unidadAsignada.liberar();
+        tecnicoAsignado.liberar();
+        unidadAsignada = null;
+        tecnicoAsignado = null;
+        estadoSolicitud = EstadoSolicitud.PENDIENTE;
+        return true;
+    }
+
+    public boolean revertirSolucion() {
+        if (estadoSolicitud != EstadoSolicitud.SOLUCIONADA || unidadAsignada == null || tecnicoAsignado == null
+                || !unidadAsignada.puedeAsignarse() || !tecnicoAsignado.isDisponible()) {
+            return false;
+        }
+        if (!tecnicoAsignado.ocupar()) {
+            return false;
+        }
+        if (!unidadAsignada.asignar()) {
+            tecnicoAsignado.liberar();
+            return false;
+        }
+        fechaSolucion = null;
+        estadoSolicitud = EstadoSolicitud.ATENDIDA;
+        return true;
+    }
+
 }

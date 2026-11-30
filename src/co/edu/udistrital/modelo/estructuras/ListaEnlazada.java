@@ -80,4 +80,25 @@ public class ListaEnlazada<T> {
     public Nodo<T> getCabeza() {
         return cabeza;
     }
+
+    public boolean insertarEn(int posicion, T dato) {
+        if (posicion < 0 || posicion > tamanio) {
+            return false;
+        }
+        Nodo<T> nuevo = new Nodo<>(dato);
+        if (posicion == 0) {
+            nuevo.setSiguiente(cabeza);
+            cabeza = nuevo;
+        } else {
+            Nodo<T> anterior = cabeza;
+            for (int i = 1; i < posicion; i++) {
+                anterior = anterior.getSiguiente();
+            }
+            nuevo.setSiguiente(anterior.getSiguiente());
+            anterior.setSiguiente(nuevo);
+        }
+        tamanio++;
+        return true;
+    }
+
 }

@@ -166,6 +166,16 @@ public class VentanaPrincipal extends JFrame {
 
             menu.add(opciones, BorderLayout.CENTER);
 
+            JButton deshacer = crearBotonSecundario("Deshacer última acción");
+            deshacer.addActionListener(e -> deshacerUltimaAccion());
+            JButton historial = crearBotonSecundario("Historial de acciones");
+            historial.addActionListener(e -> mostrarHistorialDeshacer());
+            JPanel accionesUndo = new JPanel(new GridLayout(2, 1, 0, 5));
+            accionesUndo.setBackground(colorSecundario);
+            accionesUndo.add(deshacer);
+            accionesUndo.add(historial);
+            menu.add(accionesUndo, BorderLayout.SOUTH);
+
             return menu;
         }
     
@@ -462,6 +472,9 @@ public class VentanaPrincipal extends JFrame {
 		JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT));
 		acciones.setBackground(colorFondo);
 		acciones.add(eliminar);
+        JButton cambiarEstado = crearBotonSecundario("Cambiar estado operativo");
+        cambiarEstado.addActionListener(e -> cambiarEstadoUnidadSeleccionada());
+        acciones.add(cambiarEstado);
 		
 		JPanel centro = new JPanel(new BorderLayout(10, 10));
 		centro.setBackground(colorFondo);
@@ -974,6 +987,9 @@ public class VentanaPrincipal extends JFrame {
         JPanel superior = new JPanel(new FlowLayout(FlowLayout.LEFT));
         superior.setBackground(colorFondo);
         superior.add(actualizar);
+        JButton exportar = crearBotonSecundario("Exportar CSV");
+        exportar.addActionListener(e -> exportarReporteCSV());
+        superior.add(exportar);
 
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.setBackground(colorFondo);
@@ -1374,6 +1390,88 @@ public class VentanaPrincipal extends JFrame {
                 return this;
             }
         });
+    }
+
+
+    private void deshacerUltimaAccion() {
+        String[] historial = controladorVista.obtenerHistorialDeshacer();
+        if (historial.length == 0) {
+            mostrarMensaje("No hay acciones para deshacer.");
+            return;
+        }
+        int respuesta = JOptionPane.showConfirmDialog(this, "¿Deshacer: " + historial[0] + "?",
+                "Deshacer", JOptionPane.YES_NO_OPTION);
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+        boolean resultado = controladorVista.deshacerUltimaAccionDesdeVista();
+        if (resultado) {
+            actualizarTodo();
+        }
+        mostrarResultado(resultado, "Acción deshecha: " + historial[0]);
+    }
+
+    private void mostrarHistorialDeshacer() {
+        String[] historial = controladorVista.obtenerHistorialDeshacer();
+        if (historial.length == 0) {
+            mostrarMensaje("No hay acciones en el historial.");
+            return;
+        }
+        String[][] datos = new String[historial.length][2];
+        for (int i = 0; i < historial.length; i++) {
+            datos[i][0] = String.valueOf(i + 1);
+            datos[i][1] = historial[i];
+        }
+        JTable tabla = crearTabla(new String[]{"Orden de reversión", "Acción"});
+        cargarTabla(tabla, datos);
+        JScrollPane scroll = crearScroll(tabla);
+        scroll.setPreferredSize(new Dimension(680, 320));
+        JOptionPane.showMessageDialog(this, scroll, "Historial de acciones", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void cambiarEstadoUnidadSeleccionada() {
+        int fila = tablaUnidades.getSelectedRow();
+        if (fila == -1) {
+            mostrarMensaje("Selecciona una unidad de la tabla.");
+            return;
+        }
+        String uuid = tablaUnidades.getValueAt(fila, 0).toString();
+        String actual = tablaUnidades.getValueAt(fila, 2).toString();
+        Object estado = JOptionPane.showInputDialog(this, "Nuevo estado operativo:", "Cambiar estado",
+                JOptionPane.QUESTION_MESSAGE, null, controladorVista.obtenerEstadosOperativos(), actual);
+        if (estado != null) {
+            boolean resultado = controladorVista.actualizarEstadoUnidadDesdeVista(uuid, estado.toString());
+            if (resultado) {
+                actualizarTodo();
+            }
+            mostrarResultado(resultado, "Estado operativo actualizado.");
+        }
+    }
+
+    private void exportarReporteCSV() {
+        actualizarReportes();
+        javax.swing.JFileChooser selector = new javax.swing.JFileChooser();
+        selector.setDialogTitle("Guardar reporte diario CSV");
+        selector.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Archivos CSV", "csv"));
+        selector.setSelectedFile(new java.io.File("reporte_" + java.time.LocalDate.now() + ".csv"));
+        if (selector.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        java.io.File archivo = selector.getSelectedFile();
+        if (!archivo.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".csv")) {
+            archivo = new java.io.File(archivo.getAbsolutePath() + ".csv");
+        }
+        if (archivo.exists() && JOptionPane.showConfirmDialog(this, "¿Reemplazar el archivo existente?",
+                "Confirmar reemplazo", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            int cantidad = controladorVista.exportarCSV(archivo);
+            mostrarMensaje("Reporte exportado correctamente. Incidencias: " + cantidad
+                    + "\nArchivo: " + archivo.getAbsolutePath());
+        } catch (java.io.IOException e) {
+            mostrarMensaje("No se pudo exportar el reporte: " + e.getMessage());
+        }
     }
 
 }
