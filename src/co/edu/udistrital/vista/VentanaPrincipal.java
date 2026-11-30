@@ -22,66 +22,208 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
+/**
+ * Vista principal de Asistencia Motor 360, implementada con Java Swing. Presenta los formularios, tablas y acciones de navegación; delega las operaciones de negocio en el controlador de vista.
+ */
 public class VentanaPrincipal extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Controlador al que se delegan las operaciones solicitadas desde la interfaz.
+     */
     private final ControladorVista controladorVista;
+    /**
+     * Contenedor de los paneles de los módulos.
+     */
     private JPanel panelContenido;
+    /**
+     * Administrador que alterna los paneles de contenido.
+     */
     private CardLayout cardLayout;
 
+    /**
+     * Color de fondo de la ventana.
+     */
     private final Color colorFondo = new Color(255, 253, 248);      
+    /**
+     * Color secundario de la interfaz.
+     */
     private final Color colorSecundario = new Color(70, 26, 25);  
+    /**
+     * Color de acento para los controles.
+     */
     private final Color colorAcento = new Color(27, 42, 74);
     
+    /**
+     * Botones de navegación entre los módulos.
+     */
     private JButton[] botonesMenu;
+    /**
+     * Identificadores de las tarjetas asociadas a los botones de navegación.
+     */
     private String[] tarjetasMenu;
+    /**
+     * Fuente tipográfica utilizada en los encabezados.
+     */
     private Font fuenteHeader;
+    /**
+     * Fuente tipográfica utilizada en el contenido.
+     */
     private Font fuenteBody;
 
+    /**
+     * Tabla de clientes registrados.
+     */
     private JTable tablaClientes;
+    /**
+     * Tabla de técnicos registrados.
+     */
     private JTable tablaTecnicos;
+    /**
+     * Tabla de unidades móviles.
+     */
     private JTable tablaUnidades;
+    /**
+     * Tabla de solicitudes registradas.
+     */
     private JTable tablaSolicitudes;
+    /**
+     * Tabla de solicitudes pendientes.
+     */
     private JTable tablaPendientes;
+    /**
+     * Tabla de solicitudes atendidas.
+     */
     private JTable tablaAtendidas;
+    /**
+     * Tabla de solicitudes solucionadas en el día.
+     */
     private JTable tablaReportes;
+    /**
+     * Tabla de maletines pendientes de auditoría.
+     */
     private JTable tablaAuditoriaMaletines;
     
 
+    /**
+     * Campo de entrada para la cédula del cliente.
+     */
     private JTextField campoCC;
+    /**
+     * Campo de entrada para el nombre del cliente.
+     */
     private JTextField campoNombreCliente;
+    /**
+     * Campo de entrada para el teléfono del cliente.
+     */
     private JTextField campoTelefono;
+    /**
+     * Selector para el tipo de cliente.
+     */
     private JComboBox<String> comboTipoCliente;
 
+    /**
+     * Campo de entrada para el identificador del técnico.
+     */
     private JTextField campoIdTecnico;
+    /**
+     * Campo de entrada para el nombre del técnico.
+     */
     private JTextField campoNombreTecnico;
+    /**
+     * Campo de entrada para la situación actual del técnico.
+     */
     private JTextField campoSituacion;
+    /**
+     * Campo de entrada para el sector de patrullaje.
+     */
     private JTextField campoSector;
+    /**
+     * Selector para la especialidad técnica.
+     */
     private JComboBox<String> comboEspecialidad;
+    /**
+     * Selector para el estado administrativo del técnico.
+     */
     private JComboBox<String> comboEstadoTecnico;
+    /**
+     * Selector para el resultado de la auditoría.
+     */
     private JComboBox<String> comboEstadoAuditoria;
+    /**
+     * Selector para la categoría de la unidad.
+     */
     private JComboBox<String> comboCategoriaUnidad;
+    /**
+     * Selector para el estado operativo de la unidad.
+     */
     private JComboBox<String> comboEstadoUnidad;
+    /**
+     * Campo de entrada para la zona de operación de la unidad.
+     */
     private JTextField campoZona;
 
+    /**
+     * Campo de entrada para la cédula del cliente asociado a la solicitud.
+     */
     private JTextField campoCCSolicitud;
+    /**
+     * Campo de entrada para la ubicación de la incidencia.
+     */
     private JTextField campoUbicacion;
+    /**
+     * Selector para el nivel de congestión vial.
+     */
     private JComboBox<String> comboCongestion;
+    /**
+     * Selector para el nivel de riesgo.
+     */
     private JComboBox<String> comboRiesgo;
+    /**
+     * Selector para la gravedad de la avería.
+     */
     private JComboBox<String> comboGravedad;
 
+    /**
+     * Selector para la solicitud pendiente.
+     */
     private JComboBox<String> comboSolicitud;
+    /**
+     * Selector para la unidad disponible.
+     */
     private JComboBox<String> comboUnidad;
+    /**
+     * Selector para el técnico disponible.
+     */
     private JComboBox<String> comboTecnico;
     
+    /**
+     * Tabla de repuestos preparados.
+     */
     private JTable tablaRepuestos;
+    /**
+     * Tabla de repuestos despachados.
+     */
     private JTable tablaRepuestosDespachados;
+    /**
+     * Campo de entrada para el nombre del repuesto.
+     */
     private JTextField campoRepuesto;
     
+    /**
+     * Tabla de maletines auditados.
+     */
     private JTable tablaMaletinesAuditados;
+    /**
+     * Tabla de códigos de maletines disponibles.
+     */
     private JTable tablaMaletinesDisponibles;
 
+    /**
+     * Construye la ventana, carga las fuentes, configura los componentes y actualiza los datos visibles.
+     * @param controladorVista controlador que comunica la vista con la lógica del sistema.
+     */
     public VentanaPrincipal(ControladorVista controladorVista) {
     	this.controladorVista = controladorVista;
         cargarFuentes();

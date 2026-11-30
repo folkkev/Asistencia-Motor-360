@@ -10,8 +10,19 @@ import java.time.LocalDate;
 import co.edu.udistrital.modelo.estructuras.ListaEnlazada;
 import co.edu.udistrital.modelo.estructuras.Nodo;
 
+/**
+ * Genera un archivo CSV de las solicitudes solucionadas en una fecha dada, utilizando codificación UTF-8 con BOM y separador de punto y coma.
+ */
 public class ReporteCSV {
 
+    /**
+     * Escribe un encabezado y las solicitudes en estado SOLUCIONADA cuya fecha de solución coincide con la solicitada. Usa UTF-8 con BOM, punto y coma y campos entre comillas.
+     * @param archivo archivo CSV de destino.
+     * @param solicitudes lista de solicitudes que se examinarán.
+     * @param fecha fecha de solución que se desea exportar.
+     * @return cantidad de solicitudes escritas, sin contar el encabezado.
+     * @throws IOException si ocurre un error de escritura del archivo.
+     */
     public static int exportar(File archivo, ListaEnlazada<SolicitudAsistencia> solicitudes,
             LocalDate fecha) throws IOException {
         int cantidad = 0;

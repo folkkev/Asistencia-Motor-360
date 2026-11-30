@@ -8,6 +8,9 @@ import co.edu.udistrital.modelo.Tecnico.*;
 import co.edu.udistrital.modelo.UnidadMovil.*;
 import co.edu.udistrital.modelo.estructuras.*;
 
+/**
+ * Gestiona las entidades y las reglas de negocio del sistema. Conserva los registros en listas enlazadas propias, organiza las solicitudes en tres colas FIFO y utiliza pilas LIFO para auditorías, repuestos, maletines disponibles y reversión de operaciones.
+ */
 public class ControlladorModelo {
 
     private ListaEnlazada<Cliente> clientes;
@@ -29,6 +32,9 @@ public class ControlladorModelo {
     
     private final ListaEnlazada<MaletinRepuesto> maletinesAuditados = new ListaEnlazada<>();
 
+    /**
+     * Inicializa las listas, colas, pilas y contadores del sistema.
+     */
     public ControlladorModelo() {
         clientes = new ListaEnlazada<>();
         tecnicos = new ListaEnlazada<>();
@@ -47,6 +53,9 @@ public class ControlladorModelo {
     
     
 
+	/**
+	 * Carga registros de ejemplo para clientes, técnicos, unidades, solicitudes, maletines y repuestos; al finalizar vacía el historial de Deshacer.
+	 */
 	public void cargarDatosPrueba() {
 	
 	    Cliente cliente1 = registrarCliente(1001001, "Ana Pérez", TipoCliente.PARTICULAR, 6010001);
@@ -78,6 +87,14 @@ public class ControlladorModelo {
 	}
 
 
+    /**
+     * Valida la cédula y evita duplicados; registra el cliente y su acción de reversión.
+     * @param cc cédula del cliente.
+     * @param nombre nombre que se desea registrar.
+     * @param tipoCliente categoría del cliente.
+     * @param telefono número telefónico positivo.
+     * @return cliente registrado o {@code null} si los datos se rechazan.
+     */
     public Cliente registrarCliente(int cc, String nombre, TipoCliente tipoCliente, long telefono) {
         if (cc <= 0 || existeCliente(cc)) {
             return null;
@@ -93,6 +110,16 @@ public class ControlladorModelo {
         }
     }
 
+    /**
+     * Valida el identificador y evita duplicados; registra el técnico y su acción de reversión.
+     * @param idTecnico identificador del técnico.
+     * @param nombre nombre que se desea registrar.
+     * @param especialidad especialidad del técnico.
+     * @param situacionActual descripción de la situación actual.
+     * @param sectorPatrullaje sector de patrullaje.
+     * @param estadoVigente estado administrativo del técnico.
+     * @return técnico registrado o {@code null} si los datos se rechazan.
+     */
     public Tecnico registrarTecnico(String idTecnico, String nombre, Especialidad especialidad, String situacionActual,  String sectorPatrullaje,  EstadoVigente estadoVigente) {
         if (idTecnico == null || idTecnico.isBlank() || existeTecnico(idTecnico)) {
             return null;
@@ -109,6 +136,13 @@ public class ControlladorModelo {
         }
     }
 
+    /**
+     * Registra una unidad con UUID y agrega la acción de reversión.
+     * @param categoria categoría de la unidad.
+     * @param estadoOperativo estado operativo de la unidad.
+     * @param zonaOperacion zona de operación.
+     * @return unidad registrada o {@code null} si los datos se rechazan.
+     */
     public UnidadMovil registrarUnidadMovil(CategoriaUnidad categoria,  EstadoOperativo estadoOperativo, String zonaOperacion) {
         if (categoria == null || estadoOperativo == null || zonaOperacion == null || zonaOperacion.isBlank()) {
             return null;
@@ -120,6 +154,15 @@ public class ControlladorModelo {
         return nueva;
     }
 
+    /**
+     * Valida la vinculación con un cliente registrado, calcula el triage, encola la solicitud y registra su reversión.
+     * @param cliente cliente asociado a la solicitud.
+     * @param ubicacion ubicación de la incidencia.
+     * @param congestionVial nivel de congestión vial.
+     * @param nivelRiesgo nivel de riesgo.
+     * @param gravedadAveria gravedad de la avería.
+     * @return solicitud creada o {@code null} si los datos se rechazan.
+     */
     public SolicitudAsistencia crearSolicitud(Cliente cliente, String ubicacion,  CongestionVial congestionVial, NivelRiesgo nivelRiesgo, GravedadAveria gravedadAveria) {
         if (cliente == null || !clientes.contiene(cliente)) {
             return null;
@@ -159,6 +202,13 @@ public class ControlladorModelo {
         }
     }
 
+    /**
+     * Verifica que los registros existan y que la solicitud esté pendiente. Asigna unidad, técnico y código de maletín, marca la solicitud atendida y registra la reversión. Si no puede marcarla atendida, revierte la asignación. La selección manual no comprueba el orden de las colas.
+     * @param solicitud solicitud de asistencia.
+     * @param unidad unidad móvil.
+     * @param tecnico técnico encargado.
+     * @return {@code true} si se asigna; {@code false} si no cumple las condiciones.
+     */
     public boolean asignarSolicitud(SolicitudAsistencia solicitud, UnidadMovil unidad, Tecnico tecnico) {
 
         if (solicitud == null || unidad == null || tecnico == null || !solicitudes.contiene(solicitud) || !unidades.contiene(unidad)
@@ -195,6 +245,11 @@ public class ControlladorModelo {
         return true;
     }
     
+    /**
+     * Finaliza una solicitud atendida con el repuesto del tope, libera los recursos, apila el maletín para auditoría y registra la reversión.
+     * @param solicitud solicitud de asistencia.
+     * @return {@code true} si se finaliza; {@code false} si no procede.
+     */
     public boolean solucionarSolicitud(SolicitudAsistencia solicitud) {
         if (solicitud == null || !solicitudes.contiene(solicitud)) {
             return false;
@@ -229,6 +284,11 @@ public class ControlladorModelo {
         return true;
     }
 
+    /**
+     * Retira el último maletín apilado para auditoría, guarda el resultado en el historial y reincorpora su código si se revisó. Registra la reversión.
+     * @param estadoFinal resultado de auditoría: REVISADO o DESCARTADO.
+     * @return registro auditado o {@code null} si la pila está vacía o el resultado es inválido.
+     */
     public MaletinRepuesto auditarSiguienteMaletin(MaletinRepuesto.Auditoria estadoFinal) {
         if (pilaAuditoriaMaletines.estaVacia() || (estadoFinal != MaletinRepuesto.Auditoria.REVISADO && estadoFinal != MaletinRepuesto.Auditoria.DESCARTADO)) {
             return null;
@@ -260,6 +320,10 @@ public class ControlladorModelo {
         return tope;
     }
 
+    /**
+     * Genera un código de maletín, lo apila como disponible y registra la reversión.
+     * @return código generado.
+     */
     public int registrarMaletin() {
         int codigo = siguienteCodigoMaletin++;
         maletinesDisponibles.push(codigo);
@@ -273,18 +337,34 @@ public class ControlladorModelo {
         return codigo;
     }
 
+    /**
+     * Comprueba si existe al menos un código de maletín disponible.
+     * @return {@code true} si la pila correspondiente no está vacía.
+     */
     public boolean hayMaletinesDisponibles() {
         return !maletinesDisponibles.estaVacia();
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de códigos de maletines disponibles.
+     * @return estructura interna de códigos de maletines disponibles, no una copia.
+     */
     public Pila<Integer> getMaletinesDisponibles() {
         return maletinesDisponibles;
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de registros de maletines auditados.
+     * @return estructura interna de registros de maletines auditados, no una copia.
+     */
     public ListaEnlazada<MaletinRepuesto> getMaletinesAuditados() {
         return maletinesAuditados;
     }
     
+    /**
+     * Consulta el frente de la primera cola no vacía en el orden crítica, prioritaria y ordinaria.
+     * @return siguiente solicitud o {@code null} si no hay solicitudes pendientes.
+     */
     public SolicitudAsistencia obtenerSiguienteSolicitud() {
         if (!critica.estaVacia()) {
             return critica.verFrente();
@@ -301,6 +381,12 @@ public class ControlladorModelo {
         return null;
     }
     
+    /**
+     * Delega la asignación de la siguiente solicitud según la prioridad global.
+     * @param unidad unidad móvil.
+     * @param tecnico técnico encargado.
+     * @return {@code true} si se asigna; {@code false} si no procede.
+     */
     public boolean asignarSiguienteSolicitud(UnidadMovil unidad, Tecnico tecnico) {
         SolicitudAsistencia solicitud = obtenerSiguienteSolicitud();
 
@@ -311,6 +397,10 @@ public class ControlladorModelo {
         return asignarSolicitud(solicitud, unidad, tecnico);
     }
     
+    /**
+     * Recorre los registros y selecciona las solicitudes pendientes.
+     * @return nueva lista de solicitudes pendientes, en el orden del registro.
+     */
     public ListaEnlazada<SolicitudAsistencia> obtenerSolicitudesPendientes() {
         ListaEnlazada<SolicitudAsistencia> pendientes = new ListaEnlazada<>();
 
@@ -327,6 +417,10 @@ public class ControlladorModelo {
         return pendientes;
     }
     
+    /**
+     * Selecciona las solicitudes cuyo estado es ATENDIDA.
+     * @return nueva lista de solicitudes en atención.
+     */
     public ListaEnlazada<SolicitudAsistencia> obtenerSolicitudesAtendidas() {
         ListaEnlazada<SolicitudAsistencia> resultado = new ListaEnlazada<>();
 
@@ -392,6 +486,10 @@ public class ControlladorModelo {
         return false;
     }
     
+    /**
+     * Selecciona los técnicos que pueden atender un servicio.
+     * @return nueva lista de técnicos disponibles.
+     */
     public ListaEnlazada<Tecnico> obtenerTecnicosDisponibles() {
         ListaEnlazada<Tecnico> disponibles = new ListaEnlazada<>();
 
@@ -408,6 +506,10 @@ public class ControlladorModelo {
         return disponibles;
     }
     
+    /**
+     * Selecciona las unidades que pueden asignarse.
+     * @return nueva lista de unidades asignables.
+     */
     public ListaEnlazada<UnidadMovil> obtenerUnidadesDisponibles() {
         ListaEnlazada<UnidadMovil> disponibles = new ListaEnlazada<>();
 
@@ -425,6 +527,11 @@ public class ControlladorModelo {
     }
     
 
+	/**
+	 * Busca un cliente por su cédula.
+	 * @param cc cédula del cliente.
+	 * @return cliente encontrado o {@code null} si no existe.
+	 */
 	public Cliente buscarClientePorCC(int cc) {
 	    Nodo<Cliente> actual = clientes.getCabeza();
 	
@@ -439,6 +546,11 @@ public class ControlladorModelo {
 	    return null;
 	}
 	
+	/**
+	 * Busca un técnico por su identificador.
+	 * @param idTecnico identificador del técnico.
+	 * @return técnico encontrado o {@code null} si no existe.
+	 */
 	public Tecnico buscarTecnicoPorId(String idTecnico) {
 	    if (idTecnico == null) {
 	        return null;
@@ -457,6 +569,11 @@ public class ControlladorModelo {
 	    return null;
 	}
 	
+	/**
+	 * Busca una unidad por la representación textual de su UUID.
+	 * @param uuid representación textual del UUID de la unidad.
+	 * @return unidad encontrada o {@code null} si no existe.
+	 */
 	public UnidadMovil buscarUnidadPorUUID(String uuid) {
 	    if (uuid == null) {
 	        return null;
@@ -475,6 +592,11 @@ public class ControlladorModelo {
 	    return null;
 	}
 
+	/**
+	 * Busca una solicitud por su identificador.
+	 * @param idSolicitud identificador de la solicitud.
+	 * @return solicitud encontrada o {@code null} si no existe.
+	 */
 	public SolicitudAsistencia buscarSolicitudPorId(int idSolicitud) {
 	    Nodo<SolicitudAsistencia> actual = solicitudes.getCabeza();
 	
@@ -489,22 +611,44 @@ public class ControlladorModelo {
 	    return null;
 	}
 	
+	/**
+	 * Comprueba si hay una solicitud con el identificador dado.
+	 * @param idSolicitud identificador de la solicitud.
+	 * @return {@code true} si existe; {@code false} en caso contrario.
+	 */
 	public boolean existeSolicitud(int idSolicitud) {
 	    return buscarSolicitudPorId(idSolicitud) != null;
 	}
 	
+	/**
+	 * Delega la consulta de las solicitudes pendientes.
+	 * @return nueva lista de solicitudes pendientes.
+	 */
 	public ListaEnlazada<SolicitudAsistencia> getSolicitudesPendientes() {
 	    return obtenerSolicitudesPendientes();
 	}
 	
+	/**
+	 * Expone los registros de técnicos.
+	 * @return lista interna de técnicos.
+	 */
 	public ListaEnlazada<Tecnico> obtenerTodosLosTecnicos() {
 	    return tecnicos;
 	}
 	
+	/**
+	 * Expone los registros de unidades.
+	 * @return lista interna de unidades.
+	 */
 	public ListaEnlazada<UnidadMovil> obtenerTodasLasUnidades() {
 	    return unidades;
 	}
 	
+	/**
+	 * Elimina un cliente solo si existe y ninguna solicitud conserva su referencia; registra la reversión.
+	 * @param cc cédula del cliente.
+	 * @return {@code true} si se elimina; {@code false} si no procede.
+	 */
 	public boolean eliminarCliente(int cc) {
 	    Cliente cliente = buscarClientePorCC(cc);
 	    if (cliente == null) {
@@ -524,6 +668,11 @@ public class ControlladorModelo {
 	    return eliminarConDeshacer(clientes, cliente, "Eliminar cliente " + cc);
 	}
 	
+	/**
+	 * Elimina un técnico disponible o inactivo solo si no atiende un servicio; registra la reversión.
+	 * @param idTecnico identificador del técnico.
+	 * @return {@code true} si se elimina; {@code false} si no procede.
+	 */
 	public boolean eliminarTecnico(String idTecnico) {
 	    Tecnico tecnico = buscarTecnicoPorId(idTecnico);
 
@@ -542,6 +691,11 @@ public class ControlladorModelo {
 	    return false;
 	}
 	
+	/**
+	 * Elimina una unidad registrada que puede asignarse; registra la reversión.
+	 * @param uuid representación textual del UUID de la unidad.
+	 * @return {@code true} si se elimina; {@code false} si no procede.
+	 */
 	public boolean eliminarUnidad(String uuid) {
 	    UnidadMovil unidad = buscarUnidadPorUUID(uuid);
 	    if (unidad == null || !unidad.puedeAsignarse()) {
@@ -551,6 +705,11 @@ public class ControlladorModelo {
 	    return eliminarConDeshacer(unidades, unidad, "Eliminar unidad " + uuid);
 	}
 	
+	/**
+	 * Elimina una solicitud pendiente de las colas y del registro; registra la reversión.
+	 * @param idSolicitud identificador de la solicitud.
+	 * @return {@code true} si se elimina; {@code false} si no procede.
+	 */
 	public boolean eliminarSolicitud(int idSolicitud) {
 	    SolicitudAsistencia solicitud = buscarSolicitudPorId(idSolicitud);
 	    if (solicitud == null|| solicitud.getEstadoSolicitud() != EstadoSolicitud.PENDIENTE) {
@@ -561,6 +720,14 @@ public class ControlladorModelo {
 	
 	    return eliminarConDeshacer(solicitudes, solicitud, "Eliminar solicitud " + idSolicitud);
 	}
+    /**
+     * Actualiza las condiciones de una solicitud pendiente, recalcula el triage, reconstruye las colas y registra la reversión.
+     * @param solicitud solicitud de asistencia.
+     * @param congestion nivel de congestión vial.
+     * @param riesgo nivel de riesgo.
+     * @param gravedad gravedad de la avería.
+     * @return {@code true} si se actualiza; {@code false} si no procede.
+     */
     public boolean actualizarPrioridad(SolicitudAsistencia solicitud, CongestionVial congestion,
             NivelRiesgo riesgo, GravedadAveria gravedad) {
         if (solicitud == null || congestion == null || riesgo == null || gravedad == null || !solicitudes.contiene(solicitud)
@@ -596,6 +763,11 @@ public class ControlladorModelo {
         }
     }
     
+    /**
+     * Crea y apila un repuesto con código consecutivo; registra la reversión.
+     * @param nombre nombre que se desea registrar.
+     * @return {@code true} si se prepara; {@code false} si el nombre es inválido.
+     */
     public boolean prepararRepuesto(String nombre) {
         if (nombre == null || nombre.isBlank()) {
             return false;
@@ -613,10 +785,18 @@ public class ControlladorModelo {
         return true;
     }
 
+    /**
+     * Comprueba si existe al menos un repuesto preparado.
+     * @return {@code true} si la pila correspondiente no está vacía.
+     */
     public boolean hayRepuestosDisponibles() {
         return !pilaRepuestos.estaVacia();
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de repuestos preparados.
+     * @return estructura interna de repuestos preparados, no una copia.
+     */
     public Pila<Repuesto> getPilaRepuestos() {
         return pilaRepuestos;
     }
@@ -625,38 +805,74 @@ public class ControlladorModelo {
         pilaUndo.push(new Deshacer(descripcion, reversion));
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de clientes.
+     * @return estructura interna de clientes, no una copia.
+     */
     public ListaEnlazada<Cliente> getClientes() {
         return clientes;
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de técnicos.
+     * @return estructura interna de técnicos, no una copia.
+     */
     public ListaEnlazada<Tecnico> getTecnicos() {
         return tecnicos;
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de solicitudes.
+     * @return estructura interna de solicitudes, no una copia.
+     */
     public ListaEnlazada<SolicitudAsistencia> getSolicitudes() {
         return solicitudes;
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de unidades.
+     * @return estructura interna de unidades, no una copia.
+     */
     public ListaEnlazada<UnidadMovil> getUnidades() {
         return unidades;
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de solicitudes ordinarias.
+     * @return estructura interna de solicitudes ordinarias, no una copia.
+     */
     public Cola<SolicitudAsistencia> getOrdinaria() {
         return ordinaria;
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de solicitudes prioritarias.
+     * @return estructura interna de solicitudes prioritarias, no una copia.
+     */
     public Cola<SolicitudAsistencia> getPrioritaria() {
         return prioritaria;
     }
 
+    /**
+     * Proporciona acceso a la estructura interna de solicitudes críticas.
+     * @return estructura interna de solicitudes críticas, no una copia.
+     */
     public Cola<SolicitudAsistencia> getCritica() {
         return critica;
     }
     
+    /**
+     * Proporciona acceso a la estructura interna de maletines pendientes de auditoría.
+     * @return estructura interna de maletines pendientes de auditoría, no una copia.
+     */
     public Pila<MaletinRepuesto> getPilaAuditoriaMaletines() {
         return pilaAuditoriaMaletines;
     }
     
+    /**
+     * Intenta revertir la acción situada en el tope y solo la retira si la reversión resulta exitosa.
+     * @return {@code true} si se revierte; {@code false} si la pila está vacía o la reversión falla.
+     */
     public boolean deshacerUltimaAccion() {
         Deshacer ultima = pilaUndo.peek();
         if (ultima == null || !ultima.deshacer()) {
@@ -666,6 +882,10 @@ public class ControlladorModelo {
         return true;
     }
 
+    /**
+     * Consulta la descripción de las acciones del tope al fondo y restaura el orden de la pila.
+     * @return arreglo con las descripciones de las acciones pendientes de revertir.
+     */
     public String[] obtenerHistorialDeshacer() {
         String[] historial = new String[pilaUndo.getTamanio()];
         Pila<Deshacer> auxiliar = new Pila<>();
@@ -704,6 +924,12 @@ public class ControlladorModelo {
         return true;
     }
 
+    /**
+     * Solicita el cambio de estado operativo de una unidad registrada y guarda la reversión si el estado cambia.
+     * @param unidad unidad móvil.
+     * @param nuevoEstado nuevo estado operativo de la unidad.
+     * @return {@code true} si la unidad acepta la operación; {@code false} si no procede.
+     */
     public boolean actualizarEstadoUnidad(UnidadMovil unidad, EstadoOperativo nuevoEstado) {
         if (unidad == null || nuevoEstado == null || !unidades.contiene(unidad)) {
             return false;

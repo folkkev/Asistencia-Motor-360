@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"co.edu.udistrital"},{"l":"co.edu.udistrital.controlador"},{"l":"co.edu.udistrital.modelo"},{"l":"co.edu.udistrital.modelo.estructuras"},{"l":"co.edu.udistrital.vista"}];updateSearchResults();

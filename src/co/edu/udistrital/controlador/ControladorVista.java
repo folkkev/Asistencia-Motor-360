@@ -5,14 +5,25 @@ import java.time.LocalDate;
 import co.edu.udistrital.modelo.*;
 import co.edu.udistrital.modelo.estructuras.*;
 
+/**
+ * Intermediario entre la interfaz gráfica y el controlador del modelo. Convierte los datos de los formularios, delega las operaciones y prepara arreglos para las tablas de la vista.
+ */
 public class ControladorVista {
 
     private final ControlladorModelo controladorModelo;
 
+    /**
+     * Establece el controlador del modelo al que se delegan las operaciones.
+     * @param controladorModelo controlador que gestiona las entidades y operaciones de negocio.
+     */
     public ControladorVista(ControlladorModelo controladorModelo) {
         this.controladorModelo = controladorModelo;
     }
 
+    /**
+     * Proporciona las opciones de tipos de cliente para los formularios.
+     * @return arreglo con los nombres de las constantes de la enumeración.
+     */
     public String[] obtenerTiposCliente() {
     		Cliente.TipoCliente[] tipos = Cliente.TipoCliente.values();
         String[] resultado = new String[tipos.length];
@@ -24,6 +35,14 @@ public class ControladorVista {
         return resultado;
     }
 
+    /**
+     * Convierte la cédula, el teléfono de tipo long y el tipo de cliente; solicita el registro.
+     * @param cc cédula del cliente en formato de texto.
+     * @param nombre nombre que se desea registrar.
+     * @param tipo nombre de la constante del tipo de cliente.
+     * @param telefono número telefónico positivo en formato de texto.
+     * @return {@code true} si se registra; {@code false} si los datos son inválidos o el registro es rechazado.
+     */
     public boolean registrarClienteDesdeVista(String cc, String nombre, String tipo, String telefono) {
         try {
             return controladorModelo.registrarCliente( Integer.parseInt(cc), nombre, Cliente.TipoCliente.valueOf(tipo), Long.parseLong(telefono)) != null;
@@ -32,6 +51,10 @@ public class ControladorVista {
         }
     }
 
+    /**
+     * Prepara los registros de clientes para la tabla.
+     * @return matriz de filas con cédula, nombre, tipo y teléfono.
+     */
     public String[][] obtenerDatosClientes() {
         ListaEnlazada<Cliente> lista = controladorModelo.getClientes();
         String[][] datos = new String[lista.getTamanio()][4];
@@ -53,6 +76,10 @@ public class ControladorVista {
         return datos;
     }
 
+    /**
+     * Proporciona las opciones de especialidades técnicas para los formularios.
+     * @return arreglo con los nombres de las constantes de la enumeración.
+     */
     public String[] obtenerEspecialidades() {
         Tecnico.Especialidad[] valores = Tecnico.Especialidad.values();
         String[] resultado = new String[valores.length];
@@ -64,6 +91,10 @@ public class ControladorVista {
         return resultado;
     }
 
+    /**
+     * Proporciona las opciones de estados administrativos del técnico para los formularios.
+     * @return arreglo con los nombres de las constantes de la enumeración.
+     */
     public String[] obtenerEstadosTecnico() {
     		Tecnico.EstadoVigente[] valores = Tecnico.EstadoVigente.values();
         String[] resultado = new String[valores.length];
@@ -75,6 +106,16 @@ public class ControladorVista {
         return resultado;
     }
 
+    /**
+     * Convierte la especialidad y el estado administrativo y solicita el registro del técnico.
+     * @param id identificador del técnico.
+     * @param nombre nombre que se desea registrar.
+     * @param especialidad nombre de la constante correspondiente a especialidad del técnico.
+     * @param situacion descripción de la situación actual del técnico.
+     * @param sector sector de patrullaje.
+     * @param estado nombre de la constante del estado correspondiente.
+     * @return {@code true} si se registra; {@code false} si se rechaza o falla la conversión.
+     */
     public boolean registrarTecnicoDesdeVista(String id, String nombre, String especialidad, String situacion, String sector, String estado) {
 
         try {
@@ -84,6 +125,10 @@ public class ControladorVista {
         }
     }
 
+    /**
+     * Prepara los registros del personal técnico para la tabla.
+     * @return matriz con identificador, nombre, especialidad, situación, sector y estado vigente.
+     */
     public String[][] obtenerDatosTecnicos() {
         ListaEnlazada<Tecnico> lista = controladorModelo.getTecnicos();
         String[][] datos = new String[lista.getTamanio()][6];
@@ -108,6 +153,10 @@ public class ControladorVista {
         return datos;
     }
 
+    /**
+     * Prepara las opciones de técnicos disponibles.
+     * @return matriz con identificador y nombre.
+     */
     public String[][] obtenerTecnicosDisponibles() {
         ListaEnlazada<Tecnico> lista = controladorModelo.obtenerTecnicosDisponibles();
         String[][] datos = new String[lista.getTamanio()][2];
@@ -128,6 +177,10 @@ public class ControladorVista {
         return datos;
     }
 
+    /**
+     * Proporciona las opciones de categorías de unidad para los formularios.
+     * @return arreglo con los nombres de las constantes de la enumeración.
+     */
     public String[] obtenerCategoriasUnidad() {
     		UnidadMovil.CategoriaUnidad[] valores = UnidadMovil.CategoriaUnidad.values();
         String[] resultado = new String[valores.length];
@@ -139,6 +192,10 @@ public class ControladorVista {
         return resultado;
     }
 
+    /**
+     * Proporciona las opciones de estados operativos de unidad para los formularios.
+     * @return arreglo con los nombres de las constantes de la enumeración.
+     */
     public String[] obtenerEstadosOperativos() {
     		UnidadMovil.EstadoOperativo[] valores = UnidadMovil.EstadoOperativo.values();
         String[] resultado = new String[valores.length];
@@ -150,6 +207,13 @@ public class ControladorVista {
         return resultado;
     }
 
+    /**
+     * Convierte la categoría y el estado operativo y solicita el registro de la unidad.
+     * @param categoria nombre de la constante correspondiente a categoría de la unidad.
+     * @param estado nombre de la constante del estado correspondiente.
+     * @param zona zona de operación.
+     * @return {@code true} si se registra; {@code false} si se rechaza o falla la conversión.
+     */
     public boolean registrarUnidadDesdeVista(String categoria, String estado, String zona) {
         try {
             return controladorModelo.registrarUnidadMovil( UnidadMovil.CategoriaUnidad.valueOf(categoria), UnidadMovil.EstadoOperativo.valueOf(estado), zona) != null;
@@ -158,6 +222,10 @@ public class ControladorVista {
         }
     }
 
+    /**
+     * Prepara los registros de unidades para la tabla.
+     * @return matriz con UUID, categoría, estado operativo y zona.
+     */
     public String[][] obtenerDatosUnidades() {
         ListaEnlazada<UnidadMovil> lista = controladorModelo.getUnidades();
         String[][] datos = new String[lista.getTamanio()][4];
@@ -180,6 +248,10 @@ public class ControladorVista {
         return datos;
     }
 
+    /**
+     * Prepara las opciones de unidades asignables.
+     * @return matriz con UUID y categoría.
+     */
     public String[][] obtenerUnidadesDisponibles() {
         ListaEnlazada<UnidadMovil> lista = controladorModelo.obtenerUnidadesDisponibles();
         String[][] datos = new String[lista.getTamanio()][2];
@@ -200,6 +272,10 @@ public class ControladorVista {
         return datos;
     }
 
+    /**
+     * Proporciona las opciones de niveles de congestión vial para los formularios.
+     * @return arreglo con los nombres de las constantes de la enumeración.
+     */
     public String[] obtenerCongestiones() {
     		SolicitudAsistencia.CongestionVial[] valores = SolicitudAsistencia.CongestionVial.values();
         String[] resultado = new String[valores.length];
@@ -211,6 +287,10 @@ public class ControladorVista {
         return resultado;
     }
 
+    /**
+     * Proporciona las opciones de niveles de riesgo para los formularios.
+     * @return arreglo con los nombres de las constantes de la enumeración.
+     */
     public String[] obtenerNivelesRiesgo() {
     		SolicitudAsistencia.NivelRiesgo[] valores = SolicitudAsistencia.NivelRiesgo.values();
         String[] resultado = new String[valores.length];
@@ -222,6 +302,10 @@ public class ControladorVista {
         return resultado;
     }
 
+    /**
+     * Proporciona las opciones de gravedades de avería para los formularios.
+     * @return arreglo con los nombres de las constantes de la enumeración.
+     */
     public String[] obtenerGravedadesAveria() {
     		SolicitudAsistencia.GravedadAveria[] valores = SolicitudAsistencia.GravedadAveria.values();
         String[] resultado = new String[valores.length];
@@ -233,6 +317,15 @@ public class ControladorVista {
         return resultado;
     }
 
+    /**
+     * Busca al cliente, convierte las condiciones del triage y solicita la creación de la petición.
+     * @param ccCliente cédula del cliente en formato de texto.
+     * @param ubicacion ubicación de la incidencia.
+     * @param congestion nombre de la constante correspondiente a nivel de congestión vial.
+     * @param riesgo nombre de la constante correspondiente a nivel de riesgo.
+     * @param gravedad nombre de la constante correspondiente a gravedad de la avería.
+     * @return {@code true} si se crea; {@code false} si no existe el cliente, se rechazan los datos o falla la conversión.
+     */
     public boolean crearSolicitudDesdeVista(String ccCliente,  String ubicacion, String congestion,  String riesgo, String gravedad) {
         try {
             Cliente cliente = controladorModelo.buscarClientePorCC(Integer.parseInt(ccCliente));
@@ -247,6 +340,10 @@ public class ControladorVista {
         }
     }
 
+    /**
+     * Prepara los registros de solicitudes para la tabla.
+     * @return matriz con identificador, cédula, ubicación, estado, prioridad y puntaje.
+     */
     public String[][] obtenerDatosSolicitudes() {
         ListaEnlazada<SolicitudAsistencia> lista = controladorModelo.getSolicitudes();
         String[][] datos = new String[lista.getTamanio()][6];
@@ -271,6 +368,10 @@ public class ControladorVista {
         return datos;
     }
 
+    /**
+     * Prepara los registros de solicitudes pendientes.
+     * @return matriz con identificador, cédula, ubicación, prioridad y estado.
+     */
     public String[][] obtenerSolicitudesPendientes() {
         ListaEnlazada<SolicitudAsistencia> lista = controladorModelo.obtenerSolicitudesPendientes();
 
@@ -295,6 +396,10 @@ public class ControladorVista {
         return datos;
     }
     
+    /**
+     * Prepara los registros de solicitudes en atención.
+     * @return matriz con identificador, cédula, ubicación, prioridad, estado y código del maletín.
+     */
     public String[][] obtenerSolicitudesAtendidas() {
         ListaEnlazada<SolicitudAsistencia> lista =controladorModelo.obtenerSolicitudesAtendidas();
         String[][] datos = new String[lista.getTamanio()][6];
@@ -320,6 +425,13 @@ public class ControladorVista {
         return datos;
     }
 
+    /**
+     * Busca la solicitud y los recursos por sus identificadores y delega la asignación manual de la solicitud seleccionada.
+     * @param idSolicitud identificador de la solicitud en formato de texto.
+     * @param uuidUnidad UUID de la unidad en formato de texto.
+     * @param idTecnico identificador del técnico.
+     * @return {@code true} si se asigna; {@code false} si no procede.
+     */
     public boolean asignarSolicitudDesdeVista( String idSolicitud, String uuidUnidad, String idTecnico) {
         try {
             SolicitudAsistencia solicitud =controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
@@ -336,6 +448,12 @@ public class ControladorVista {
         }
     }
 
+    /**
+     * Busca los recursos y delega la asignación de la siguiente solicitud según la prioridad global.
+     * @param uuidUnidad UUID de la unidad en formato de texto.
+     * @param idTecnico identificador del técnico.
+     * @return {@code true} si se asigna; {@code false} si no procede.
+     */
     public boolean asignarSiguienteSolicitudDesdeVista( String uuidUnidad,String idTecnico) {
 
         try {
@@ -352,6 +470,14 @@ public class ControladorVista {
     }
     
 
+    /**
+     * Convierte las condiciones seleccionadas y delega la actualización del triage de una solicitud pendiente.
+     * @param idSolicitud identificador de la solicitud en formato de texto.
+     * @param congestion nombre de la constante correspondiente a nivel de congestión vial.
+     * @param riesgo nombre de la constante correspondiente a nivel de riesgo.
+     * @param gravedad nombre de la constante correspondiente a gravedad de la avería.
+     * @return {@code true} si se actualiza; {@code false} si no procede.
+     */
     public boolean actualizarPrioridadDesdeVista( String idSolicitud, String congestion, String riesgo, String gravedad) {
         try {
             SolicitudAsistencia solicitud =  controladorModelo.buscarSolicitudPorId( Integer.parseInt(idSolicitud) );
@@ -370,6 +496,11 @@ public class ControladorVista {
         }
     }
     
+    /**
+     * Consulta las condiciones actuales de una solicitud por su identificador.
+     * @param idSolicitud identificador de la solicitud en formato de texto.
+     * @return arreglo con los nombres de congestión, riesgo y gravedad, en ese orden; {@code null} si no existe o el identificador es inválido.
+     */
     public String[] obtenerCondicionesSolicitud(String idSolicitud) {
 
         try {
@@ -389,6 +520,10 @@ public class ControladorVista {
         }
     }
     
+    /**
+     * Filtra las solicitudes por fecha de solución del día actual.
+     * @return matriz con identificador, cédula, ubicación y fecha de solución.
+     */
     public String[][] obtenerDatosSolicitudesSolucionadasHoy() {
         ListaEnlazada<SolicitudAsistencia> lista = controladorModelo.getSolicitudes();
         String[][] temporal = new String[lista.getTamanio()][4];
@@ -423,6 +558,11 @@ public class ControladorVista {
         return resultado;
     }
     
+	/**
+	 * Delega la eliminación del registro de cliente identificado en la vista.
+	 * @param cc cédula del cliente en formato de texto.
+	 * @return {@code true} si se elimina; {@code false} si la operación es rechazada.
+	 */
 	public boolean eliminarClienteDesdeVista(String cc) {
 	    try {
 	        return controladorModelo.eliminarCliente(Integer.parseInt(cc));
@@ -431,6 +571,11 @@ public class ControladorVista {
 	    }
 	}
 	
+	/**
+	 * Delega la eliminación del registro de técnico identificado en la vista.
+	 * @param idTecnico identificador del técnico.
+	 * @return {@code true} si se elimina; {@code false} si la operación es rechazada.
+	 */
 	public boolean eliminarTecnicoDesdeVista(String idTecnico) {
 	    try {
 	        return controladorModelo.eliminarTecnico(idTecnico);
@@ -439,6 +584,11 @@ public class ControladorVista {
 	    }
 	}
 	
+	/**
+	 * Delega la eliminación del registro de unidad identificado en la vista.
+	 * @param uuid representación textual del UUID de la unidad.
+	 * @return {@code true} si se elimina; {@code false} si la operación es rechazada.
+	 */
 	public boolean eliminarUnidadDesdeVista(String uuid) {
 	    try {
 	        return controladorModelo.eliminarUnidad(uuid);
@@ -447,6 +597,11 @@ public class ControladorVista {
 	    }
 	}
 	
+	/**
+	 * Delega la eliminación del registro de solicitud identificado en la vista.
+	 * @param idSolicitud identificador de la solicitud en formato de texto.
+	 * @return {@code true} si se elimina; {@code false} si la operación es rechazada.
+	 */
 	public boolean eliminarSolicitudDesdeVista(String idSolicitud) {
 	    try {
 	        return controladorModelo.eliminarSolicitud(Integer.parseInt(idSolicitud));
@@ -455,6 +610,10 @@ public class ControladorVista {
 	    }
 	}
 	
+    /**
+     * Proporciona los resultados permitidos para finalizar una auditoría.
+     * @return arreglo con REVISADO y DESCARTADO.
+     */
     public String[] obtenerEstadosAuditoriaMaletin() {
         return new String[]{
             MaletinRepuesto.Auditoria.REVISADO.name(),
@@ -462,6 +621,11 @@ public class ControladorVista {
         };
     }
 
+    /**
+     * Busca la solicitud y delega su finalización y el despacho del repuesto.
+     * @param idSolicitud identificador de la solicitud en formato de texto.
+     * @return {@code true} si se finaliza; {@code false} si no procede.
+     */
     public boolean solucionarSolicitudDesdeVista(String idSolicitud) {
         try {
             SolicitudAsistencia solicitud = controladorModelo.buscarSolicitudPorId(Integer.parseInt(idSolicitud));
@@ -474,6 +638,11 @@ public class ControladorVista {
         }
     }
     
+    /**
+     * Convierte el resultado de auditoría y delega la revisión del maletín situado en el tope de la pila.
+     * @param estadoAuditoria nombre de la constante del resultado de auditoría.
+     * @return {@code true} si se audita; {@code false} si no procede.
+     */
     public boolean auditarSiguienteMaletinDesdeVista(String estadoAuditoria) {
         try {
             if (estadoAuditoria == null) {
@@ -488,6 +657,10 @@ public class ControladorVista {
         }
     }
 
+    /**
+     * Lee los maletines del tope al fondo y restaura la pila original.
+     * @return matriz con código de maletín, identificador de solicitud, categoría registrada, técnico registrado y estado.
+     */
     public String[][] obtenerDatosMaletinesEnAuditoria() {
         Pila<MaletinRepuesto> original = controladorModelo.getPilaAuditoriaMaletines();
         Pila<MaletinRepuesto> auxiliar = new Pila<>();
@@ -512,6 +685,10 @@ public class ControladorVista {
         return datos;
     }
     
+    /**
+     * Prepara el historial de maletines ya auditados.
+     * @return matriz con código de maletín, identificador de solicitud, categoría registrada, técnico registrado y estado.
+     */
     public String[][] obtenerDatosMaletinesAuditados() {
         ListaEnlazada<MaletinRepuesto> lista = controladorModelo.getMaletinesAuditados();
         String[][] datos = new String[lista.getTamanio()][5];
@@ -535,14 +712,26 @@ public class ControladorVista {
         return datos;
     }
     
+    /**
+     * Solicita el registro de un nuevo código de maletín disponible.
+     * @return código asignado al maletín.
+     */
     public int registrarMaletinDesdeVista() {
         return controladorModelo.registrarMaletin();
     }
 
+    /**
+     * Comprueba si existe al menos un código de maletín disponible.
+     * @return {@code true} si la pila correspondiente no está vacía.
+     */
     public boolean hayMaletinesDisponibles() {
         return controladorModelo.hayMaletinesDisponibles();
     }
 
+    /**
+     * Lee los códigos disponibles del tope al fondo sin alterar el orden final de la pila.
+     * @return matriz con código y estado DISPONIBLE.
+     */
     public String[][] obtenerDatosMaletinesDisponibles() {
         Pila<Integer> original = controladorModelo.getMaletinesDisponibles();
         Pila<Integer> auxiliar = new Pila<>();
@@ -561,6 +750,10 @@ public class ControladorVista {
         return datos;
     }
 
+    /**
+     * Recorre las solicitudes solucionadas con repuesto y maletín asociados.
+     * @return matriz con código y nombre del repuesto, identificador de solicitud y código de maletín.
+     */
     public String[][] obtenerDatosRepuestosDespachados() {
         ListaEnlazada<SolicitudAsistencia> lista = controladorModelo.getSolicitudes();
         Nodo<SolicitudAsistencia> actual = lista.getCabeza();
@@ -593,14 +786,27 @@ public class ControladorVista {
         return datos;
     }
 
+    /**
+     * Delega la preparación de un repuesto en la pila de inventario.
+     * @param nombre nombre que se desea registrar.
+     * @return {@code true} si se prepara; {@code false} si el nombre es inválido.
+     */
     public boolean prepararRepuestoDesdeVista(String nombre) {
         return controladorModelo.prepararRepuesto(nombre);
     }
 
+    /**
+     * Comprueba si existe al menos un repuesto preparado.
+     * @return {@code true} si la pila correspondiente no está vacía.
+     */
     public boolean hayRepuestosDisponibles() {
         return controladorModelo.hayRepuestosDisponibles();
     }
 
+    /**
+     * Lee los repuestos preparados del tope al fondo y restaura la pila.
+     * @return matriz con código y nombre del repuesto.
+     */
     public String[][] obtenerDatosRepuestos() {
         Pila<Repuesto> original = controladorModelo.getPilaRepuestos();
         Pila<Repuesto> auxiliar = new Pila<>();
@@ -621,14 +827,28 @@ public class ControladorVista {
     }
 
 
+    /**
+     * Solicita revertir la acción más reciente.
+     * @return {@code true} si se revierte; {@code false} si no hay una acción reversible.
+     */
     public boolean deshacerUltimaAccionDesdeVista() {
         return controladorModelo.deshacerUltimaAccion();
     }
 
+    /**
+     * Consulta el historial sin consumir las acciones de la pila.
+     * @return descripciones desde la acción más reciente hasta la más antigua.
+     */
     public String[] obtenerHistorialDeshacer() {
         return controladorModelo.obtenerHistorialDeshacer();
     }
 
+    /**
+     * Busca una unidad por UUID y delega el cambio de estado operativo.
+     * @param uuid representación textual del UUID de la unidad.
+     * @param estado nombre de la constante del estado correspondiente.
+     * @return {@code true} si el cambio se acepta; {@code false} si se rechaza.
+     */
     public boolean actualizarEstadoUnidadDesdeVista(String uuid, String estado) {
         try {
             UnidadMovil unidad = controladorModelo.buscarUnidadPorUUID(uuid);
@@ -638,6 +858,12 @@ public class ControladorVista {
         }
     }
 
+    /**
+     * Exporta las solicitudes solucionadas en la fecha local actual.
+     * @param archivo archivo CSV de destino.
+     * @return cantidad de solicitudes exportadas.
+     * @throws java.io.IOException si ocurre un error de escritura del archivo.
+     */
     public int exportarCSV(java.io.File archivo) throws java.io.IOException {
         return ReporteCSV.exportar(archivo, controladorModelo.getSolicitudes(), LocalDate.now());
     }
