@@ -4,9 +4,11 @@
 
 ## Integrantes
 
-- Ana Sofía Villalobos Pérez — **20242020063**
-- Daniel Santiago Mora Arizala — **20241020123**
-- Kevin Ricardo Vásquez Abril — **20242020195**
+| Integrante | Codigo |
+|---|---|
+| Ana Sofía Villalobos Pérez | **20242020063**|
+| Daniel Santiago Mora Arizala | **20241020123**|
+| Kevin Ricardo Vásquez Abril | **20242020195**|
 
 ---
 
