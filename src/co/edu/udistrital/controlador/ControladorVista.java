@@ -1,4 +1,3 @@
-
 package co.edu.udistrital.controlador;
 
 import java.time.LocalDate;
@@ -581,6 +580,7 @@ public class ControladorVista {
         return datos;
     }
 
+<<<<<<< Updated upstream
 
     public boolean deshacerUltimaAccionDesdeVista() {
         return controladorModelo.deshacerUltimaAccion();
@@ -603,4 +603,6 @@ public class ControladorVista {
         return ReporteCSV.exportar(archivo, controladorModelo.getSolicitudes(), LocalDate.now());
     }
 
+=======
+>>>>>>> Stashed changes
 }
